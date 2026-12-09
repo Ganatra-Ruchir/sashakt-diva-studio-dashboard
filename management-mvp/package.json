@@ -7,6 +7,10 @@
     "exceljs": "4.4.0"
   },
   "scripts": {
-    "test": "node .qa/verify.cjs && node .qa/integrated-test.cjs"
+    "test": "node .qa/verify.cjs && node .qa/integrated-test.cjs && node .qa/xlsx-regression.cjs"
+  },
+  "overrides": {
+    "unzipper": "0.12.5",
+    "uuid": "11.1.1"
   }
 }
