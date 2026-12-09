@@ -65,7 +65,7 @@ function attach(scope,getSelects,anchor){
 function work(){
  const form=host.querySelector('form[data-action="assign_work"]');
  if(form){const wrap=form.querySelector('#allocations');if(wrap)attach(form,()=>Array.from(wrap.querySelectorAll('.bid')),form.querySelector('.allocation-labels')||wrap)}
- for(const editor of host.querySelectorAll('.wo-editor')){if(editor.hidden)continue;const select=editor.querySelector('select');if(select)attach(editor,()=>Array.from(editor.querySelectorAll('select')),select.closest('label')||select)}
+ for(const editor of host.querySelectorAll('.wo-editor')){if(editor.hidden||editor.dataset.mode!=='choose-person')continue;const select=editor.querySelector('select[name=beneficiary_id]');if(select)attach(editor,()=>Array.from(editor.querySelectorAll('select[name=beneficiary_id]')),select.closest('label')||select)}
 }
 function storage(){
  for(const f of host.querySelectorAll('#storageResults form[data-action="assign_stock"]')){const sel=f.querySelector('[name=beneficiary_id]');if(sel)attach(f,()=>Array.from(f.querySelectorAll('select[name=beneficiary_id]')),sel.previousElementSibling?.tagName==='LABEL'?sel.previousElementSibling:sel)}

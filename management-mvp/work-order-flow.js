@@ -19,7 +19,7 @@ function label(text,input){const l=E('label',text);l.append(input);return l}
 function number(max){const x=E('input');x.type='number';x.min='1';x.step='1';x.max=String(Math.max(0,max));x.required=true;x.inputMode='numeric';return x}
 function money(v){return '₹'+N(v).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function activePeople(){return (data.beneficiaries||[]).filter(b=>b.active&&String(b.studio_id)===String(user.studio_id)&&!String(b.code).startsWith('DEMO-'))}
-function resolvePerson(p,people){if(p.id!=null&&people.some(b=>String(b.id)===p.id))return p.id;const a=people.filter(b=>String(b.name).trim().toLowerCase()===String(p.name).trim().toLowerCase());return a.length===1?String(a[0].id):''}
+function resolvePerson(p,people){return p.id!=null&&people.some(b=>String(b.id)===String(p.id))?String(p.id):''}
 const states=new WeakMap(),histSeen=new WeakSet(),storageSeen=new WeakSet();
 function setupWork(){
  const old=host.querySelector('#managerTasks'),receipt=host.querySelector('#addWork');if(!old||!receipt)return;
@@ -68,15 +68,14 @@ function setupWork(){
    const content=E('div',undefined,'wo-body'),stored=o.source?N(o.source.stored):0;
    const editor=E('div',undefined,'wo-editor');editor.hidden=true;
    function allocation(person){
-    if(!o.source||stored<=0)return;editor.replaceChildren();editor.hidden=false;
-    const title=E('h3',person?'Add pieces for '+person.name:'Assign beneficiary'),sel=E('select'),qty=number(stored),rate=E('input');rate.type='number';rate.min='0';rate.step='.01';rate.required=true;
-    const listPeople=people.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));sel.append(new Option('Select beneficiary',''));for(const b of listPeople)sel.append(new Option(b.name,String(b.id)));sel.required=true;
-    const pid=person?resolvePerson(person,people):'';if(pid)sel.value=pid;
+    if(!o.source||stored<=0)return;const pid=person?resolvePerson(person,people):'';if(person&&!pid){status.textContent='This beneficiary is not available for allocation.';return}editor.replaceChildren();editor.dataset.mode=person?'fixed-person':'choose-person';editor.hidden=false;
+    const title=E('h3',person?'Add pieces for '+person.name:'Assign beneficiary'),sel=person?null:E('select'),qty=number(stored),rate=E('input');rate.type='number';rate.min='0';rate.step='.01';rate.required=true;
+    if(sel){const listPeople=people.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));sel.name='beneficiary_id';sel.append(new Option('Select beneficiary',''));for(const b of listPeople)sel.append(new Option(b.name,String(b.id)));sel.required=true;}
     const existing=person?.tasks?.at(-1);rate.value=String(existing?.rate??o.source.vendor_rate??'');
-    const info=E('p','Available: '+fmt(stored)+' pieces. Original received quantity stays unchanged.','help');
+    const info=E('p','Available: '+fmt(stored)+' pieces','help');info.setAttribute('role','status');
     let requestKey='',fingerprint='';
-    const save=btn('Add assigned pieces',()=>{const q=Number(qty.value),r=Number(rate.value);if(!sel.value||!people.some(b=>String(b.id)===sel.value)||!valid(q,stored)||rate.value===''||!Number.isFinite(r)||r<0){info.textContent='Select a beneficiary and enter a valid quantity and rate.';return}const payload={order_id:o.id,beneficiary_id:sel.value,pieces:q,rate:r};const fp=JSON.stringify(payload);if(fp!==fingerprint){fingerprint=fp;requestKey=crypto.randomUUID()}write('assign_stock',{...payload,request_key:requestKey},save,'Pieces added to existing order. Received quantity unchanged.')});
-    editor.append(title,label('Beneficiary',sel),label('Additional pieces',qty),label('Rate per piece (₹)',rate),info,save,btn('Cancel',()=>{editor.hidden=true}));editor.scrollIntoView({block:'nearest',behavior:'smooth'});qty.focus();
+    const save=btn(person?'Add pieces':'Assign pieces',()=>{const beneficiaryId=person?pid:sel.value,q=Number(qty.value),r=Number(rate.value);if(!beneficiaryId||!people.some(b=>String(b.id)===beneficiaryId)||!valid(q,stored)||rate.value===''||!Number.isFinite(r)||r<0){info.textContent=person?'Enter a valid quantity and rate.':'Select a beneficiary and enter a valid quantity and rate.';return}const payload={order_id:o.id,beneficiary_id:beneficiaryId,pieces:q,rate:r};const fp=JSON.stringify(payload);if(fp!==fingerprint){fingerprint=fp;requestKey=crypto.randomUUID()}write('assign_stock',{...payload,request_key:requestKey},save,'Pieces added to existing order. Received quantity unchanged.')});
+    qty.name='pieces';rate.name='rate';qty.placeholder='Enter pieces';editor.append(title,info);if(sel)editor.append(label('Beneficiary',sel));editor.append(label('Additional pieces',qty),label('Rate per piece (₹)',rate));const actions=E('div',undefined,'wo-editor-actions');save.classList.add('wo-save');actions.append(btn('Cancel',()=>{editor.hidden=true}),save);editor.append(actions);editor.scrollIntoView({block:'nearest',behavior:'auto'});
    }
    const roster=E('div',undefined,'wo-roster');const columns=E('div',undefined,'wo-roster-head');for(const text of ['Beneficiary','Assigned','Done','Pending'])columns.append(E('span',text));roster.append(columns);content.append(roster);
    let openPerson=null;
