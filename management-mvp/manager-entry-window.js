@@ -2,21 +2,32 @@
 const host=document.getElementById('root');if(!host)return;
 const ist=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const min=()=>{const d=new Date(ist()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-2);return d.toISOString().slice(0,10)};
-const manager=()=>typeof user!=='undefined'&&user?.role==='manager'&&!user.must_change_password;
+const manager=()=>typeof user!=='undefined'&&user?.role==='manager'&&!user.must_change_password&&typeof page!=='undefined';
 const E=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
-let saved=ist(),panel;
-window.divaManagerWorkDate=()=>manager()&&saved>=min()&&saved<=ist()?saved:ist();
-function dateField(){const x=E('input');x.type='date';x.min=min();x.max=ist();x.value=window.divaManagerWorkDate();x.required=true;return x}
-function refresh(){if(!manager()){if(panel?.isConnected)panel.remove();saved=ist();return}
- for(const f of host.querySelectorAll('form[data-action="assign_work"],form[data-action="daily_activity"],form[data-progress-form]'))for(const x of f.querySelectorAll('input[type=date][name=work_date]')){if(!x.min||x.min<min())x.min=min();x.max=ist()}
- if(panel?.isConnected)return;
- panel=E('details');panel.className='card';const summary=E('summary','Manager entry dates & daily activities');panel.append(summary);
- panel.append(E('p','Today and previous two calendar days (IST). Choose a completion date before marking work complete.'));
- const l=E('label','Work completion date'),d=dateField();l.append(d);panel.append(l);d.addEventListener('change',()=>{if(d.checkValidity())saved=d.value});
- const form=E('form'),ad=dateField(),title=E('input'),notes=E('textarea'),submit=E('button','Save daily activity'),status=E('p');title.required=true;title.maxLength=150;notes.maxLength=2000;submit.type='submit';status.setAttribute('role','status');
- for(const [name,x] of [['Activity date',ad],['Activity title',title],['Notes',notes]]){const l=E('label',name);l.append(x);form.append(l)}
- form.append(submit,status);form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(!manager()||submit.disabled||!form.reportValidity())return;submit.disabled=true;try{const r=await api('daily_activity',{work_date:ad.value,title:title.value,notes:notes.value});status.textContent=r.replayed?'Already saved.':'Activity saved.';title.value='';notes.value=''}catch(e){status.textContent=e.message||'Could not save activity.'}finally{submit.disabled=false}});panel.append(form);host.prepend(panel);
+let saved=ist(),account=null;
+const valid=d=>d>=min()&&d<=ist();
+window.divaManagerWorkDate=()=>manager()&&valid(saved)?saved:ist();
+function dateField(id,value){const x=E('input');x.id=id;x.type='date';x.min=min();x.max=ist();x.value=valid(value)?value:ist();x.required=true;return x}
+function labelFor(text,id){const l=E('label',text);l.htmlFor=id;return l}
+function work(workspace){
+ for(const f of workspace.querySelectorAll('form[data-action="assign_work"],form[data-progress-form]'))for(const x of f.querySelectorAll('input[type=date][name=work_date]')){if(!x.min||x.min<min())x.min=min();x.max=ist()}
+ const queue=workspace.querySelector('#managerTasks');if(!queue||workspace.querySelector('.manager-completion-field'))return;
+ const wrap=E('div');wrap.className='manager-completion-field';const d=dateField('managerCompletionDay',saved);wrap.append(labelFor('Completion date',d.id),d);d.addEventListener('change',()=>{if(d.checkValidity())saved=d.value});queue.before(wrap);
 }
+function activities(workspace){
+ const mount=workspace.querySelector('#managerActivityScreen');if(!mount||mount.dataset.ready)return;mount.dataset.ready='1';
+ const form=E('form');form.className='manager-activity-form';
+ const ad=dateField('managerActivityDay',ist()),title=E('input'),notes=E('textarea'),submit=E('button','Save activity'),status=E('p'),list=E('div'),heading=E('h2','Saved activities');
+ title.id='managerActivityTitle';title.required=true;title.maxLength=150;notes.id='managerActivityNotes';notes.maxLength=2000;submit.type='submit';status.setAttribute('role','status');list.setAttribute('aria-live','polite');
+ for(const [label,x] of [['Activity date',ad],['Activity name',title],['Notes (optional)',notes]])form.append(labelFor(label,x.id),x);
+ form.append(submit,status);mount.append(form,heading,list);
+ let seq=0;
+ async function load(){const token=++seq,day=ad.value;list.textContent='Loading saved activities…';try{const r=await api('daily_activity_list',{work_date:day});if(!mount.isConnected||token!==seq)return;list.replaceChildren();const entries=Array.isArray(r.entries)?r.entries:[];if(!entries.length){list.textContent='No activities saved for this date.';return}for(const entry of entries){const item=E('article');item.append(E('strong',entry.title||'Activity'));if(entry.notes)item.append(E('p',entry.notes));list.append(item)}}catch(e){if(mount.isConnected&&token===seq)list.textContent='Unable to load saved activities. Change the date or return to try again.'}}
+ ad.addEventListener('change',()=>{if(ad.checkValidity())load()});
+ form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(!manager()||page!=='Activities'||submit.disabled||!form.reportValidity())return;if(!title.value.trim()){title.setCustomValidity('Enter an activity name.');title.reportValidity();return}const payload={work_date:ad.value,title:title.value,notes:notes.value};submit.disabled=true;ad.disabled=true;title.disabled=true;notes.disabled=true;status.textContent='Saving…';try{const r=await api('daily_activity',payload);if(!mount.isConnected)return;status.textContent=r.replayed?'Already saved.':'Activity saved.';title.value='';notes.value='';await load()}catch(e){if(mount.isConnected)status.textContent=e.message||'Could not save. Try again.'}finally{submit.disabled=false;ad.disabled=false;title.disabled=false;notes.disabled=false}});
+ title.addEventListener('input',()=>title.setCustomValidity(''));load();
+}
+function refresh(){if(!manager()){account=null;saved=ist();return}const id=String(user.id??user.username);if(id!==account){account=id;saved=ist()}const workspace=host.querySelector('.manager-layout .workspace');if(!workspace)return;if(page==='Tasks')work(workspace);if(page==='Activities')activities(workspace)}
 let queued=false;function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;refresh()})}
 new MutationObserver(schedule).observe(host,{subtree:true,childList:true});schedule();
 })();
