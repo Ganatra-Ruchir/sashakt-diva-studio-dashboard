@@ -25,8 +25,8 @@ function setupWork(){
  const old=host.querySelector('#managerTasks'),receipt=host.querySelector('#addWork');if(!old||!receipt)return;
  if(states.has(old))return;
  const card=old.closest('.card');if(!card)return;
- const panel=E('section',undefined,'wo-panel'),header=E('div',undefined,'wo-top'),status=E('p','Loading orders…','wo-status'),list=E('div'),search=E('input');search.type='search';search.placeholder='Find vendor, operation or beneficiary';search.setAttribute('aria-label','Search work orders');
- const heading=E('h2','Pending work');header.append(heading);panel.append(header,search,status,list);card.before(panel);card.hidden=true;card.classList.add('wo-native-hidden');search.disabled=true;panel.setAttribute('aria-busy','true');
+ const panel=E('section',undefined,'wo-panel'),header=E('div',undefined,'wo-top'),status=E('p','Loading orders…','wo-status'),list=E('div',undefined,'wo-list'),search=E('input');search.type='search';search.placeholder='Find vendor, operation or beneficiary';search.setAttribute('aria-label','Search work orders');
+ const heading=E('h2','Pending work'),back=btn('‹ Back',()=>{});back.classList.add('wo-back');back.hidden=true;header.append(back,heading);panel.append(header,search,status,list);card.before(panel);card.hidden=true;card.classList.add('wo-native-hidden');search.disabled=true;panel.dataset.view='loading';panel.setAttribute('aria-busy','true');
  let current=[],seq=0,busy=false,vendorChoice=null,operationChoice=null;const expanded=new Set();states.set(old,panel);
  const session=user;
  const live=()=>panel.isConnected&&user===session&&page==='Tasks';
@@ -34,7 +34,7 @@ function setupWork(){
   const n=++seq;status.textContent='Loading orders…';panel.setAttribute('aria-busy','true');search.disabled=true;
   try{const [a,b]=await Promise.all([api('storage_list',{studio_id:''}),api('manager_tasks',{demo:false,studio_id:'',batch:''})]);if(!live()||n!==seq)return;if(!Array.isArray(a.rows)||!Array.isArray(b.tasks))throw Error('Unexpected order response');
    current=group(a.rows,b.tasks);card.hidden=true;card.classList.add('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;search.disabled=false;panel.removeAttribute('aria-busy');show();return true;
-  }catch(e){if(live()&&n===seq){card.hidden=false;card.classList.remove('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;panel.removeAttribute('aria-busy');search.disabled=true;status.textContent='Could not load the vendor list. Retry or use the pending assignments below.';list.replaceChildren(btn('Retry',loadOrders))}return false}
+  }catch(e){if(live()&&n===seq){card.hidden=false;card.classList.remove('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;panel.removeAttribute('aria-busy');search.disabled=true;panel.dataset.view='fallback';back.hidden=true;status.textContent='Could not load the vendor list. Retry or use the pending assignments below.';list.replaceChildren(btn('Retry',loadOrders))}return false}
  }
  async function write(action,payload,button,message){
   if(busy||!live())return;busy=true;button.disabled=true;status.textContent='Saving…';
@@ -49,9 +49,9 @@ function setupWork(){
   const filtered=current.filter(o=>!term||[o.vendor,displayVendor(String(o.vendor)),o.product,o.date,...o.tasks.map(t=>t.name)].join(' ').toLowerCase().includes(term));
   const navigate=(v,p)=>{vendorChoice=v;operationChoice=p;search.value='';show();panel.scrollIntoView({block:'start',behavior:'auto'})};
   const tile=(title,sub,action)=>{const b=btn('',action);b.classList.add('wo-nav-tile');const label=E('span',undefined,'wo-nav-text');label.append(E('strong',title),E('small',sub));b.append(label,E('span','›','wo-chevron'));return b};
-  const all=vendorChoice===null;heading.textContent=all?'Choose vendor':operationChoice===null?displayVendor(vendorChoice):displayProduct(operationChoice);
+  const all=vendorChoice===null;panel.dataset.view=all?'vendors':operationChoice===null?'operations':'orders';heading.textContent=all?'Choose vendor':operationChoice===null?displayVendor(vendorChoice):displayProduct(operationChoice);
   search.placeholder=all?'Search vendor or work':operationChoice===null?'Search operation':'Search order or beneficiary';
-  if(!all){const back=btn(operationChoice===null?'‹ All vendors':'‹ '+displayVendor(vendorChoice)+' operations',()=>navigate(operationChoice===null?null:vendorChoice,null));back.classList.add('wo-back');list.append(back)}
+  back.hidden=all;back.textContent=operationChoice===null?'‹ All vendors':'‹ '+displayVendor(vendorChoice);back.onclick=()=>navigate(operationChoice===null?null:vendorChoice,null);
   const scoped=filtered.filter(o=>all||String(o.vendor||'Unspecified')===vendorChoice);
   if(all){const vendors=groups(scoped,'vendor');status.textContent=fmt(vendors.length)+' vendors';for(const [v,orders] of vendors){list.append(tile(displayVendor(v),fmt(groups(orders,'product').length)+' work types · '+fmt(orders.length)+' orders',()=>navigate(v,null)))}if(!vendors.length)list.append(E('p','No matching vendors.','help'));return}
   if(operationChoice===null){const ops=groups(scoped,'product');status.textContent=fmt(ops.length)+' work types';for(const [p,orders] of ops){list.append(tile(displayProduct(p),fmt(orders.length)+' orders',()=>navigate(vendorChoice,p)))}if(!ops.length)list.append(E('p','No matching work types.','help'));return}
@@ -59,11 +59,12 @@ function setupWork(){
   if(!rows.length){list.append(E('p','No matching active work.','help'));return}
   const people=activePeople();
   for(const o of rows){
-   const d=E('details',undefined,'wo-order'),sum=E('summary'),name=E('strong',String(o.date||'').slice(0,10)),meta=E('span',o.id.startsWith('unlinked:')?'Assignment '+o.tasks[0]?.id:'Order #'+o.id,'wo-meta');
+   const d=E('details',undefined,'wo-order'),sum=E('summary'),name=E('strong',/^\d{4}-\d{2}-\d{2}/.test(String(o.date))?new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(String(o.date).slice(0,10)+'T00:00:00Z')):String(o.date||'')),meta=E('span',o.id.startsWith('unlinked:')?'Assignment '+o.tasks[0]?.id:'Order #'+o.id,'wo-meta');
    const totals=E('div',undefined,'wo-counts');
-   if(o.source){const x=o.source;totals.append(E('span','Received '+fmt(x.received)),E('span','Assigned '+fmt(x.assigned)),E('span','Available '+fmt(x.stored)))}
-   else totals.append(E('span','Pending '+fmt(o.tasks.reduce((a,t)=>a+N(t.remaining),0))));
-   sum.append(name,meta,totals);d.append(sum);d.open=expanded.has(o.id);d.addEventListener('toggle',()=>{if(d.open)expanded.add(o.id);else expanded.delete(o.id)});
+   const metric=(label,value,cls)=>{const cell=E('span',undefined,cls);cell.append(E('small',label),E('b',fmt(value)));return cell};
+   if(o.source){const x=o.source;totals.append(metric('Received',x.received),metric('Assigned',x.assigned),metric('Available',x.stored,'wo-available'))}
+   else totals.append(metric('Pending',o.tasks.reduce((a,t)=>a+N(t.remaining),0)));
+   const orderTitle=E('div',undefined,'wo-order-title');orderTitle.append(name,meta);sum.append(orderTitle,totals);d.append(sum);d.open=expanded.has(o.id);d.addEventListener('toggle',()=>{if(d.open)expanded.add(o.id);else expanded.delete(o.id)});
    const content=E('div',undefined,'wo-body'),stored=o.source?N(o.source.stored):0;
    const editor=E('div',undefined,'wo-editor');editor.hidden=true;
    function allocation(person){
@@ -81,7 +82,7 @@ function setupWork(){
    let openPerson=null;
    for(const p of peopleFor(o)){
     const line=E('details',undefined,'wo-person wo-compact-person'),pending=p.tasks.reduce((n,t)=>n+N(t.remaining),0),assigned=p.tasks.reduce((n,t)=>n+N(t.pieces),0),completed=p.tasks.reduce((n,t)=>n+N(t.accepted),0);
-    const summary=E('summary',undefined,'wo-person-summary'),nameCell=E('span',undefined,'wo-person-name');nameCell.append(E('strong',p.name),E('small','View actions ›'));summary.append(nameCell,E('span',fmt(assigned),'wo-person-number'),E('span',fmt(completed),'wo-person-number wo-done'),E('span',fmt(pending),'wo-person-number wo-pending'));summary.setAttribute('aria-label',p.name+', '+fmt(assigned)+' assigned, '+fmt(completed)+' completed, '+fmt(pending)+' pending');line.append(summary);const actions=E('div',undefined,'wo-person-actions');line.append(actions);line.addEventListener('toggle',()=>{if(line.open){if(openPerson&&openPerson!==line)openPerson.open=false;openPerson=line}else if(openPerson===line){openPerson=null}});
+    const summary=E('summary',undefined,'wo-person-summary'),nameCell=E('span',undefined,'wo-person-name');const caret=E('span','›','wo-person-caret');caret.setAttribute('aria-hidden','true');nameCell.append(E('strong',p.name),caret);summary.append(nameCell,E('span',fmt(assigned),'wo-person-number'),E('span',fmt(completed),'wo-person-number wo-done'),E('span',fmt(pending),'wo-person-number wo-pending'));summary.setAttribute('aria-label',p.name+', '+fmt(assigned)+' assigned, '+fmt(completed)+' completed, '+fmt(pending)+' pending');line.append(summary);const actions=E('div',undefined,'wo-person-actions');line.append(actions);line.addEventListener('toggle',()=>{if(line.open){if(openPerson&&openPerson!==line)openPerson.open=false;openPerson=line}else if(openPerson===line){openPerson=null}});
     if(stored>0&&resolvePerson(p,people))actions.append(btn('+ Add pieces',()=>allocation(p)));
     const pendingTasks=p.tasks.filter(x=>!x.completed_date&&N(x.remaining)>0);
     if(pendingTasks.length){
