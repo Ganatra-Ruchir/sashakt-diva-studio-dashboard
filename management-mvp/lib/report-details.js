@@ -1,6 +1,18 @@
 // Owner-only export detail. Keep raw production, declarations, and payments separate.
-const cents=v=>Math.round(Number(v)*100);
-const normal=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function cents(v){
+ if(typeof v!=='string'&&typeof v!=='number')throw new TypeError('Invalid monetary amount');
+ const m=/^([+-]?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(String(v).trim());
+ if(!m)throw new TypeError('Invalid monetary amount');
+ const e=Number(m[4]||0), frac=m[3]||'';
+ if(!Number.isSafeInteger(e)||Math.abs(e)>100||m[2].length+frac.length>200)throw new RangeError('Monetary amount exceeds supported precision');
+ const d=BigInt(m[2]+frac),shift=e+2-frac.length;let n;
+ if(shift>=0)n=d*10n**BigInt(shift);else{const q=10n**BigInt(-shift);n=d/q;const rem=(d%q)*2n;if(rem>q||(rem===q&&m[1]!=='-'))n++}
+ if(m[1]==='-')n=-n;
+ if(n>BigInt(Number.MAX_SAFE_INTEGER)||n< -BigInt(Number.MAX_SAFE_INTEGER))throw new RangeError('Unsafe monetary total');
+ return Number(n);
+}
+function addCents(a,b){const n=a+b;if(!Number.isSafeInteger(n))throw new RangeError('Unsafe monetary total');return n}
+function normal(v){return String(v??'').normalize('NFC').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu,'')}
 const key=r=>JSON.stringify([r.studio,r.beneficiary_key,r.work_date]);
 module.exports=async function(q,args,beneficiary){
 const scope=(alias,day)=>"($1::bigint IS NULL OR "+alias+".studio_id=$1) AND "+day+" BETWEEN $2::date AND $3::date AND (b.code NOT LIKE 'DEMO-%' OR lower(coalesce($4::text,'')) LIKE 'demo %') AND ($5::text IS NULL OR strpos(lower(b.name),lower($5))>0 OR strpos(lower(b.code),lower($5))>0)";
@@ -21,8 +33,8 @@ for(const v of all.verification){
  if(batches.length===1)v.batch=batches[0];
  if(batches.length>1)v.batch='Multiple batches';
  if(v.verified_income==null)continue;
- const total=rows.reduce((n,r)=>n+cents(r.income),0);
- if(rows.length&&total===cents(v.verified_income)){
+ const total=rows.reduce((n,r)=>addCents(n,cents(r.income)),0);
+ if(rows.length&&v.verified_income!=null&&total===cents(v.verified_income)){
   for(const r of rows)official.push({...r,month:r.work_date.slice(0,7)+'-01'});
  }else{
   // A day-level approval cannot safely be attributed to any vendor/product.
