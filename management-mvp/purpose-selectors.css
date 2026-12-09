@@ -1,0 +1,33 @@
+
+/* Purpose-specific controls; preserve underlying native fields and desktop UI. */
+#root .purpose-days,#root .purpose-month,#root .purpose-category{display:none}
+@media(max-width:760px){
+ #root .manager-layout .workspace #managerAttendanceDate.purpose-date-source{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;pointer-events:none}
+ #root .manager-layout [data-manager-screen=Attendance] .today-chip:has(.purpose-days){display:block!important;background:transparent!important;border:0!important;padding:0!important}
+ #root .manager-layout [data-manager-screen=Attendance] .today-chip:has(.purpose-days)>label{display:block;margin:0 0 3px!important;font-size:11px!important}
+ #root .manager-layout .workspace .purpose-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+ #root .manager-layout .workspace .purpose-days button.purpose-day{min-height:44px!important;min-width:0;padding:5px 3px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--surface)!important;color:var(--coffee)!important;font-size:12px!important;white-space:nowrap}
+ #root .manager-layout .workspace .purpose-days button[aria-pressed=true]{background:var(--coffee)!important;border-color:var(--coffee)!important;color:white!important}
+ #root .manager-layout .workspace .purpose-category-source+.diva-picker-trigger,#root .manager-layout .workspace .purpose-month-source+.diva-picker-trigger{display:none!important}
+ #root .manager-layout .workspace .bf-controls{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+ #root .manager-layout .workspace .bf-controls label{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;gap:6px}
+ #root .manager-layout .workspace .purpose-category{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#E8E0D9;border-radius:999px;padding:2px;gap:2px;min-width:0}
+ #root .manager-layout .workspace .purpose-category button{min-height:44px!important;margin:0!important;padding:4px 2px!important;min-width:0;border:0!important;border-radius:999px!important;font-size:11px!important;background:transparent!important;color:var(--coffee)!important}
+ #root .manager-layout .workspace .purpose-category button[aria-pressed=true]{background:var(--coffee)!important;color:white!important}
+ #root .manager-layout .workspace .purpose-month-parent{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.85fr)!important;gap:6px!important}
+ #root .manager-layout .workspace .purpose-month{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+ #root .manager-layout .workspace .purpose-month button{background:transparent!important;border:0!important;box-shadow:none!important;min-height:44px!important;margin:0!important;padding:2px!important;min-width:0;color:var(--coffee)!important}
+ #root .manager-layout .workspace .purpose-month button.purpose-month-step{font-size:22px!important;font-weight:500!important}
+ #root .manager-layout .workspace .purpose-month button.purpose-month-center{font-size:12px!important;line-height:1.2!important;overflow-wrap:anywhere}
+ #root .manager-layout .workspace .purpose-month button:disabled{opacity:.35!important}
+ #root .manager-layout .workspace button.purpose-batch:not([hidden]){grid-column:auto!important;background:var(--ivory)!important;border:1px solid var(--taupe)!important;border-radius:999px!important;min-height:44px!important;font-size:12px!important}
+ #root .manager-layout .workspace .purpose-batch .diva-picker-chevron{background:transparent!important}
+ body:has(#root .manager-layout) .diva-option-dialog,body:has(#root .manager-layout) .purpose-month-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,460px);max-width:100%;max-height:80dvh;box-sizing:border-box;border:1px solid #D9D0C8;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:#FFFCF9;color:#191613}
+ .purpose-month-dialog::backdrop{background:rgba(25,22,19,.4)}
+ .purpose-month-head,.purpose-year{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .purpose-month-dialog button{min-height:44px;border:1px solid #D9D0C8;background:#F5F2ED;color:#362C28;border-radius:10px;font-size:14px}
+ .purpose-month-dialog .purpose-close,.purpose-month-dialog .purpose-year-step{width:44px;font-size:22px}
+ .purpose-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .purpose-month-dialog button[aria-pressed=true]{background:#362C28;color:white;border-color:#362C28}
+ .purpose-month-dialog button:disabled{opacity:.35}
+}
