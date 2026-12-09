@@ -36,10 +36,10 @@ function setupWork(){
    current=group(a.rows,b.tasks);card.hidden=true;card.classList.add('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;search.disabled=false;panel.removeAttribute('aria-busy');show();return true;
   }catch(e){if(live()&&n===seq){card.hidden=false;card.classList.remove('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;panel.removeAttribute('aria-busy');search.disabled=true;panel.dataset.view='fallback';back.hidden=true;status.textContent='Could not load the vendor list. Retry or use the pending assignments below.';list.replaceChildren(btn('Retry',loadOrders))}return false}
  }
- async function write(action,payload,button,message){
-  if(busy||!live())return;busy=true;button.disabled=true;status.textContent='Saving…';
-  try{await api(action,payload);if(!live())return;const refreshed=await loadOrders();if(live()&&refreshed)status.textContent=message;else if(live())status.textContent='Saved. Refresh the order list before entering more work.'}
-  catch(e){if(live()){status.textContent='Not confirmed: '+e.message+'. Retry the same entry or refresh before re-entering.';button.disabled=false}}finally{busy=false}
+ async function write(action,payload,button,message,feedback){
+  if(busy||!live())return;busy=true;button.disabled=true;status.textContent='Saving…';if(feedback)feedback.textContent='Saving…';
+  try{await api(action,payload);if(!live())return;const refreshed=await loadOrders();if(live()&&refreshed)status.textContent=message;else if(live())status.textContent='Saved. Refresh the order list before entering more work.';return true}
+  catch(e){if(live()){status.textContent='Not confirmed: '+e.message+'. Retry the same entry or refresh before re-entering.';button.disabled=false;if(feedback)feedback.textContent=status.textContent}return false}finally{busy=false}
  }
  function show(){
   if(!live())return;list.replaceChildren();const term=search.value.trim().toLowerCase();
@@ -66,7 +66,7 @@ function setupWork(){
    else totals.append(metric('Pending',o.tasks.reduce((a,t)=>a+N(t.remaining),0)));
    const orderTitle=E('div',undefined,'wo-order-title');orderTitle.append(name,meta);sum.append(orderTitle,totals);d.append(sum);d.open=expanded.has(o.id);d.addEventListener('toggle',()=>{if(d.open)expanded.add(o.id);else expanded.delete(o.id)});
    const content=E('div',undefined,'wo-body'),stored=o.source?N(o.source.stored):0;
-   const editor=E('div',undefined,'wo-editor');editor.hidden=true;
+   const editor=E('div',undefined,'wo-editor');editor.hidden=true;const dialog=E('dialog',undefined,'wo-allocation-dialog');dialog.setAttribute('aria-label','Add pieces');dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>{editor.hidden=true;dialog.before(editor)});
    function allocation(person){
     if(!o.source||stored<=0)return;const pid=person?resolvePerson(person,people):'';if(person&&!pid){status.textContent='This beneficiary is not available for allocation.';return}editor.replaceChildren();editor.dataset.mode=person?'fixed-person':'choose-person';editor.hidden=false;
     const title=E('h3',person?'Add pieces for '+person.name:'Assign beneficiary'),sel=person?null:E('select'),qty=number(stored),rate=E('input');rate.type='number';rate.min='0';rate.step='.01';rate.required=true;
@@ -74,8 +74,8 @@ function setupWork(){
     const existing=person?.tasks?.at(-1);rate.value=String(existing?.rate??o.source.vendor_rate??'');
     const info=E('p','Available: '+fmt(stored)+' pieces','help');info.setAttribute('role','status');
     let requestKey='',fingerprint='';
-    const save=btn(person?'Add pieces':'Assign pieces',()=>{const beneficiaryId=person?pid:sel.value,q=Number(qty.value),r=Number(rate.value);if(!beneficiaryId||!people.some(b=>String(b.id)===beneficiaryId)||!valid(q,stored)||rate.value===''||!Number.isFinite(r)||r<0){info.textContent=person?'Enter a valid quantity and rate.':'Select a beneficiary and enter a valid quantity and rate.';return}const payload={order_id:o.id,beneficiary_id:beneficiaryId,pieces:q,rate:r};const fp=JSON.stringify(payload);if(fp!==fingerprint){fingerprint=fp;requestKey=crypto.randomUUID()}write('assign_stock',{...payload,request_key:requestKey},save,'Pieces added to existing order. Received quantity unchanged.')});
-    qty.name='pieces';rate.name='rate';qty.placeholder='Enter pieces';editor.append(title,info);if(sel)editor.append(label('Beneficiary',sel));editor.append(label('Additional pieces',qty),label('Rate per piece (₹)',rate));const actions=E('div',undefined,'wo-editor-actions');save.classList.add('wo-save');actions.append(btn('Cancel',()=>{editor.hidden=true}),save);editor.append(actions);editor.scrollIntoView({block:'nearest',behavior:'auto'});
+    const save=btn(person?'Add pieces':'Assign pieces',async()=>{const beneficiaryId=person?pid:sel.value,q=Number(qty.value),r=Number(rate.value);if(!beneficiaryId||!people.some(b=>String(b.id)===beneficiaryId)||!valid(q,stored)||rate.value===''||!Number.isFinite(r)||r<0){info.textContent=person?'Enter a valid quantity and rate.':'Select a beneficiary and enter a valid quantity and rate.';return}const payload={order_id:o.id,beneficiary_id:beneficiaryId,pieces:q,rate:r};const fp=JSON.stringify(payload);if(fp!==fingerprint){fingerprint=fp;requestKey=crypto.randomUUID()}const ok=await write('assign_stock',{...payload,request_key:requestKey},save,'Pieces added to existing order. Received quantity unchanged.',info);if(ok&&dialog.open)dialog.close()});
+    qty.name='pieces';rate.name='rate';qty.placeholder='Enter pieces';if(person){const top=E('div',undefined,'wo-editor-top'),close=btn('×',()=>{if(!busy)dialog.close()});close.classList.add('wo-close');close.setAttribute('aria-label','Close add pieces');title.textContent='Add pieces';top.append(title,close);editor.append(top,E('div',person.name,'wo-fixed-name'),info)}else editor.append(title,info);if(sel)editor.append(label('Beneficiary',sel));editor.append(label('Additional pieces',qty),label('Rate per piece (₹)',rate));const actions=E('div',undefined,'wo-editor-actions');save.classList.add('wo-save');actions.append(btn('Cancel',()=>{if(busy)return;if(dialog.open)dialog.close();else editor.hidden=true}),save);editor.append(actions);if(person&&typeof dialog.showModal==='function'){dialog.append(editor);dialog.showModal()}else editor.scrollIntoView({block:'nearest',behavior:'auto'});
    }
    const roster=E('div',undefined,'wo-roster');const columns=E('div',undefined,'wo-roster-head');for(const text of ['Beneficiary','Assigned','Done','Pending'])columns.append(E('span',text));roster.append(columns);content.append(roster);
    let openPerson=null;
@@ -106,7 +106,7 @@ function setupWork(){
     roster.append(line);
    }
    if(!o.tasks.length){roster.hidden=true;content.append(E('p','No beneficiaries assigned yet.','help'))}
-   if(stored>0)content.append(btn('+ Assign beneficiary',()=>allocation(null)),editor);
+   if(stored>0)content.append(btn('+ Assign beneficiary',()=>allocation(null)),editor,dialog);
    if(!o.source)content.append(E('p','No confirmed available stock for this order. Use the existing receipt in Storage to assign more pieces.','help'));
    d.append(content);list.append(d);
   }

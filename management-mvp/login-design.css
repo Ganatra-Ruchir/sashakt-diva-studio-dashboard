@@ -37,3 +37,72 @@ body:has(#root .diva-auth) #message:not(:empty){width:100%;box-sizing:border-box
 @media(min-width:761px){#root .manager-layout .workspace .diva-picker-trigger{display:none!important}}
 
 @media(min-width:761px){#root .manager-layout .workspace select:not([multiple]):not([size]):not([hidden]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]){appearance:none!important;-webkit-appearance:none!important;padding-inline-end:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352555A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important}}
+
+/* Approved Diva design — warm ivory/taupe, dark coffee, restrained crimson.
+   Manager pages share the same components; red is a small accent, not a surface palette. */
+body:has(#root .manager-layout),body:has(#root .diva-auth){--ivory:#F5F2ED;--surface:#FFFCF9;--coffee:#362C28;--ink:#191613;--muted:#675C56;--line:#D9D0C8;--taupe:#92817A;--red:#8B0D1A;background:var(--ivory)!important;color:var(--ink)!important}
+#root .manager-layout{--d-ink:var(--ink);--d-muted:var(--muted);--d-line:var(--line);--d-panel:var(--surface);--d-soft:var(--ivory);--d-gold:var(--coffee);--d-accent:var(--ivory);color:var(--ink)}
+body:has(#root .manager-layout)>header{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+body:has(#root .manager-layout)>header small{color:var(--muted)!important}
+body:has(#root .manager-layout)>header #logout{background:transparent!important;border-color:var(--line)!important;color:var(--coffee)!important}
+#root .manager-layout .workspace{background:transparent!important;color:var(--ink)!important}
+#root .manager-layout .workspace>h1{color:var(--ink)!important}
+#root .manager-layout .workspace :is(.card,.wo-list,.manager-more-list,.storage-order){background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 1px 3px rgba(54,44,40,.04)!important}
+#root .manager-layout .workspace :is(.wo-roster-head,.wo-counts,.wo-stock-preview,.today-chip,#attendanceCount,.wo-person-actions,.profile-edit,.smart-work,.totalbar,.cf-confirm){background:var(--ivory)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#root .manager-layout .workspace :is(.bf-controls,.attendance-filters){background:transparent!important;border:0!important}
+#root .manager-layout .workspace :is(.muted,.help,.smallnote,.wo-meta,.wo-status,.kpi-note,.wo-nav-text small,.wo-person-number,.wo-counts small){color:var(--muted)!important}
+#root .manager-layout .workspace :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),#root .manager-layout .workspace button.diva-picker-trigger{background-color:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;border-radius:9px!important}
+#root .manager-layout .workspace .diva-picker-trigger .diva-picker-chevron{color:var(--coffee)!important}
+#root .manager-layout .workspace button{background-color:var(--surface)!important;color:var(--coffee)!important;border-color:var(--line)!important}
+#root .manager-layout .workspace :is(button[type=submit],button.wo-save,button.wo-complete,#markall){background:var(--coffee)!important;color:white!important;border-color:var(--coffee)!important}
+#root .manager-layout .workspace :is(button[type=submit],button.wo-save,button.wo-complete,#markall):disabled{background:var(--ivory)!important;color:var(--muted)!important;border-color:var(--line)!important}
+#root .manager-layout .workspace .attbuttons button.present[aria-pressed=true]{background:var(--coffee)!important;color:white!important;border-color:var(--coffee)!important}
+#root .manager-layout .workspace .attbuttons button.absent[aria-pressed=true]{background:var(--ivory)!important;color:var(--red)!important;border-color:var(--red)!important}
+#root .manager-layout .workspace .attendance-alumni-tag{color:var(--coffee)!important;background:var(--ivory)!important;border-color:var(--line)!important}
+#root .manager-layout .workspace :is(input,select,textarea,button,summary,a):focus-visible{outline-color:var(--coffee)!important}
+#root .manager-layout .workspace .kpis>.metric-card{background:linear-gradient(145deg,#FFFCF9,#F5F2ED)!important;border:1px solid var(--line)!important;box-shadow:0 2px 5px rgba(54,44,40,.055),inset 0 1px rgba(255,255,255,.8)!important;border-radius:13px!important}
+#root .manager-layout .workspace .kpis>.metric-card :is(h2,.kpi-note){color:var(--muted)!important}
+#root .manager-layout .workspace .kpis>.metric-card .kpi{color:var(--ink)!important}
+#root .manager-layout .workspace .kpis>.metric-card .metric-icon{color:var(--coffee)!important}
+#root .manager-layout .workspace .charttrack{background:#E6DFD8!important}
+#root .manager-layout .workspace :is(.chartfill,.chartfill.live,.chartfill.legacy,.chartfill.verified,.chartfill.archive){background:var(--red)!important}
+#root .manager-layout .workspace :is(.accordion-icon,.metric-icon,.wo-chevron,.wo-person-caret){color:var(--coffee)!important}
+#root .manager-layout .workspace .work-add>summary{background:var(--surface)!important;color:var(--coffee)!important}
+#root .manager-layout .workspace .wo-order-title strong{color:var(--ink)!important}
+#root .manager-layout .sidebar{background:var(--surface)!important;border-color:var(--line)!important}
+#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{color:var(--muted)!important}
+#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active{background:var(--ivory)!important;color:var(--red)!important;box-shadow:none!important}
+#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active .ui-icon{color:var(--red)!important}
+#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button[data-page=Tasks]{position:relative}
+@media(max-width:760px){
+ #root .manager-layout{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+ #root .manager-layout .sidebar{padding-top:8px!important;overflow:visible!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav){align-items:end!important;overflow:visible!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{min-height:58px!important;gap:4px!important;border-radius:12px!important;font-size:10px!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button[data-page=Tasks]{background:transparent!important;min-height:73px!important;gap:3px!important;align-self:end!important;padding:0 1px 4px!important;color:var(--coffee)!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button[data-page=Tasks] .ui-icon{display:block!important;width:49px!important;height:49px!important;flex:0 0 49px!important;box-sizing:border-box;padding:11px!important;border:1.5px solid var(--taupe)!important;border-radius:50%!important;background:var(--surface)!important;color:var(--coffee)!important;box-shadow:0 2px 5px rgba(54,44,40,.10)!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button[data-page=Tasks].active .ui-icon{background:var(--coffee)!important;color:white!important;border-color:var(--coffee)!important;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--red)!important}
+ #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button[data-page=Tasks].active>span{color:var(--red)!important;font-weight:750!important}
+}
+body:has(#root .manager-layout) .diva-option-dialog{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body:has(#root .manager-layout) .diva-option-row[aria-pressed=true]{background:var(--ivory)!important;color:var(--coffee)!important;border-color:var(--taupe)!important}
+body:has(#root .diva-auth)>main{position:relative;isolation:isolate}
+body:has(#root .diva-auth)>main::before{content:'';position:absolute;inset:0 -10px auto;height:105px;z-index:-1;pointer-events:none;background:linear-gradient(160deg,#D9CDC5,#F5F2ED);border-bottom:1px solid #8B0D1A;border-radius:0 0 60% 30%}
+#root .diva-auth.card.login{background:linear-gradient(150deg,#FFFCF9,#F5F2ED)!important;border-color:var(--line)!important;box-shadow:0 5px 20px rgba(54,44,40,.07)!important}
+#root .diva-auth .auth-brand{justify-content:center;margin-bottom:22px}
+#root .diva-auth .auth-mark{background:var(--coffee)!important;font-family:Georgia,serif;font-weight:500}
+#root .diva-auth :is(h1,label,.auth-brand strong){color:var(--ink)!important}
+#root .diva-auth :is(.auth-intro,.auth-help),#root .auth-credit{color:var(--muted)!important}
+#root .diva-auth input{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+#root .diva-auth button[type=submit]{background:var(--coffee)!important;border-color:var(--coffee)!important}
+#root .diva-auth .password-toggle{color:var(--coffee)!important}
+#root .diva-auth :is(input,button):focus-visible{outline-color:var(--red)!important}
+/* Selected-person allocation is a modal: no duplicate fields or inline page clutter. */
+#root .manager-layout .wo-allocation-dialog{width:min(420px,calc(100% - 28px));max-width:calc(100% - 28px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 16px 54px rgba(54,44,40,.20);overflow:auto;overscroll-behavior:contain}
+#root .manager-layout .wo-allocation-dialog::backdrop{background:rgba(25,22,19,.40);backdrop-filter:blur(3px)}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-editor{background:var(--surface)!important;border:0!important;padding:18px!important;margin:0!important}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-editor h3{font-size:19px!important;color:var(--ink)!important;margin:0!important}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-editor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-close{width:44px!important;min-height:44px!important;border:0!important;padding:0!important;margin:0!important;font-size:22px!important}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-fixed-name{font-weight:700;font-size:15px;margin:0 0 3px;color:var(--ink)}
+#root .manager-layout .workspace .wo-allocation-dialog .wo-editor-actions{margin-top:16px}
