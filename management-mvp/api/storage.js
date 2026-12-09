@@ -77,7 +77,7 @@ module.exports=async(req,res)=>{
   if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))fail(403,'Cross-site request blocked.');
   if(!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json'))fail(415,'JSON required.');
   const b=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!b||!['storage_list','assign_stock','assign_work'].includes(b.action))fail(400,'Invalid action.');
-  const auth=await authenticate(req);c=await db().connect();
+  const auth=await authenticate(req);if(b.action!=='storage_list'&&auth.role==='owner')fail(403,'Daily operations belong to studio staff');c=await db().connect();
   if(b.action==='storage_list'){const u=await currentUser(c,auth);return res.status(200).json(await list(c,u,b))}
   await c.query('BEGIN');transaction=true;const u=await currentUser(c,auth,true);const result=await write(c,u,b);await c.query('COMMIT');transaction=false;return res.status(200).json(result);
  }catch(e){if(transaction&&c)try{await c.query('ROLLBACK')}catch{};const status=e.status||((e.code==='23505')?409:500);if(status===500)console.error('Storage request failed',e.code||e.name);return res.status(status).json({error:status===500?'Unable to save storage request. Check saved records before retrying.':e.status?e.message:'This order or request already exists.'});}finally{c?.release()}
