@@ -82,7 +82,7 @@ function setupWork(){
    for(const p of peopleFor(o)){
     const line=E('details',undefined,'wo-person wo-compact-person'),pending=p.tasks.reduce((n,t)=>n+N(t.remaining),0),assigned=p.tasks.reduce((n,t)=>n+N(t.pieces),0),completed=p.tasks.reduce((n,t)=>n+N(t.accepted),0);
     const summary=E('summary',undefined,'wo-person-summary'),nameCell=E('span',undefined,'wo-person-name');const caret=E('span','›','wo-person-caret');caret.setAttribute('aria-hidden','true');nameCell.append(E('strong',p.name),caret);summary.append(nameCell,E('span',fmt(assigned),'wo-person-number'),E('span',fmt(completed),'wo-person-number wo-done'),E('span',fmt(pending),'wo-person-number wo-pending'));summary.setAttribute('aria-label',p.name+', '+fmt(assigned)+' assigned, '+fmt(completed)+' completed, '+fmt(pending)+' pending');line.append(summary);const actions=E('div',undefined,'wo-person-actions');line.append(actions);line.addEventListener('toggle',()=>{if(line.open){if(openPerson&&openPerson!==line)openPerson.open=false;openPerson=line}else if(openPerson===line){openPerson=null}});
-    if(stored>0&&resolvePerson(p,people))actions.append(btn('+ Add pieces',()=>allocation(p)));
+    if(stored>0){const add=btn('+ Add pieces',()=>allocation(p));add.classList.add('wo-add-pieces');if(!resolvePerson(p,people)){add.disabled=true;actions.append(add,E('p','Beneficiary is not available for this studio. Contact your administrator if this is unexpected.','wo-add-note'))}else actions.append(add)}
     const pendingTasks=p.tasks.filter(x=>!x.completed_date&&N(x.remaining)>0);
     if(pendingTasks.length){
      const total=pendingTasks.reduce((n,t)=>n+N(t.remaining),0);
@@ -106,7 +106,7 @@ function setupWork(){
     roster.append(line);
    }
    if(!o.tasks.length){roster.hidden=true;content.append(E('p','No beneficiaries assigned yet.','help'))}
-   if(stored>0)content.append(btn('+ Assign beneficiary',()=>allocation(null)),editor,dialog);
+   if(stored>0){const assign=btn('+ Assign beneficiary',()=>allocation(null));assign.classList.add('wo-assign-person');content.append(assign,editor,dialog);}
    if(!o.source)content.append(E('p','No confirmed available stock for this order. Use the existing receipt in Storage to assign more pieces.','help'));
    d.append(content);list.append(d);
   }

@@ -106,3 +106,24 @@ body:has(#root .diva-auth)>main::before{content:'';position:absolute;inset:0 -10
 #root .manager-layout .workspace .wo-allocation-dialog .wo-close{width:44px!important;min-height:44px!important;border:0!important;padding:0!important;margin:0!important;font-size:22px!important}
 #root .manager-layout .workspace .wo-allocation-dialog .wo-fixed-name{font-weight:700;font-size:15px;margin:0 0 3px;color:var(--ink)}
 #root .manager-layout .workspace .wo-allocation-dialog .wo-editor-actions{margin-top:16px}
+
+/* Distinguish selection, secondary and primary controls (approved warm palette).
+   Inspired by the classy outline and restrained raised styles, no decorative neon. */
+#root .manager-layout .workspace .wo-person-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px!important;padding:8px 4px!important;background:transparent!important}
+#root .manager-layout .workspace .wo-person-actions>button:only-child{grid-column:1/-1}
+#root .manager-layout .workspace .wo-person-actions>button{min-width:0!important;width:100%!important;min-height:44px!important;font-size:12px!important;border-radius:999px!important;padding:8px 9px!important;line-height:1.2!important}
+#root .manager-layout .workspace .wo-person-actions>button.wo-add-pieces,#root .manager-layout .workspace .wo-assign-person{border:1px solid var(--coffee)!important;border-radius:999px!important;background:transparent!important;color:var(--coffee)!important;box-shadow:none!important}
+#root .manager-layout .workspace .wo-person-actions>button.wo-complete,#root .manager-layout .workspace .wo-editor-actions>button.wo-save{background:var(--coffee)!important;border:1px solid var(--coffee)!important;border-radius:999px!important;color:#fff!important;box-shadow:0 2px 4px rgba(54,44,40,.18),inset 0 1px rgba(255,255,255,.12)!important}
+#root .manager-layout .workspace .wo-person-actions>button:disabled,#root .manager-layout .workspace .wo-editor-actions>button:disabled{background:var(--ivory)!important;border-color:var(--line)!important;color:var(--muted)!important;box-shadow:none!important}
+#root .manager-layout .workspace .wo-editor-actions>button:not(.wo-save){border-radius:999px!important;background:transparent!important;border-color:var(--taupe)!important}
+#root .manager-layout .workspace .wo-person-actions>.wo-add-note{grid-column:1/-1;font-size:11px;margin:0;color:var(--muted)}
+#root .manager-layout .workspace .wo-body>button.wo-assign-person{font-size:13px!important;min-height:44px!important}
+#root .manager-layout .workspace button.diva-picker-trigger:not([hidden]){border:1px solid var(--line)!important;border-radius:10px!important;background:var(--surface)!important;min-height:44px!important;box-shadow:none!important}
+#root .manager-layout .workspace .compact-filters button.diva-picker-trigger:not([hidden]),#root .manager-layout .workspace .bf-controls button.diva-picker-trigger:not([hidden]){background:var(--ivory)!important;border-color:var(--line)!important;padding:7px 10px!important}
+#root .manager-layout .workspace .diva-picker-trigger .diva-picker-chevron{flex:0 0 20px!important;width:20px!important;height:20px!important;border-radius:50%;background:var(--surface);color:var(--coffee)!important}
+#root .manager-layout .workspace .diva-picker-chevron svg{width:13px!important;height:13px!important}
+#root .manager-layout .workspace button.diva-picker-trigger[aria-expanded=true]{border-color:var(--coffee)!important}
+#root .manager-layout .workspace .attbuttons button{border-radius:999px!important}
+#root .manager-layout .workspace :is(button[type=submit],#markall):not(:disabled){border-radius:999px!important;box-shadow:0 2px 4px rgba(54,44,40,.12)!important}
+#root .diva-auth button[type=submit]:not(:disabled){border-radius:999px!important;box-shadow:0 2px 4px rgba(54,44,40,.16)!important}
+@media(max-width:350px){#root .manager-layout .workspace .wo-person-actions{gap:5px!important}#root .manager-layout .workspace .wo-person-actions>button{font-size:11px!important;padding:6px!important}}
