@@ -10,11 +10,11 @@ const people=()=>Array.isArray(data?.beneficiaries)?data.beneficiaries.filter(b=
 const batchKey=b=>String(b.batch||'').trim()||none;
 const batchLabel=b=>b===none?'No batch':b.replace(/^BATCH[-\s]*/i,'Batch ');
 const matches=(b,s)=>!!b&&(s.batch.value===all||batchKey(b)===s.batch.value)&&(s.category.value===all||b.category===s.category.value);
-function controls(onChange){
+function controls(onChange,attendanceOnly=false){
  const bar=el('div',undefined,'bf-controls'),batch=el('select'),category=el('select'),a=el('label','Batch'),b=el('label','Category');
  batch.setAttribute('aria-label','Select batch');category.setAttribute('aria-label','Select beneficiary category');
  batch.append(new Option('All batches',all));for(const k of [...new Set(people().map(batchKey))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})))batch.append(new Option(batchLabel(k),k));
- for(const [label,value] of [['All beneficiaries',all],['Regular','regular'],['Alumni','alumni']])category.append(new Option(label,value));
+ for(const [label,value] of (attendanceOnly?[['Regular','regular'],['Alumni','alumni']]:[['All beneficiaries',all],['Regular','regular'],['Alumni','alumni']]))category.append(new Option(label,value));
  a.append(batch);b.append(category);bar.append(a,b);const s={bar,batch,category};batch.addEventListener('change',()=>onChange(s));category.addEventListener('change',()=>onChange(s));return s;
 }
 const originalScope=attendanceScopeMatch;
@@ -35,10 +35,10 @@ function attendance(){
   const count=f.querySelector('.attendance-roster-size strong'),detail=f.querySelector('.attendance-roster-size span');
   if(count)count.textContent=scoped.length+' beneficiaries';
   if(detail)detail.textContent=scoped.filter(r=>r.dataset.filterCategory==='regular').length+' regular · '+scoped.filter(r=>r.dataset.filterCategory==='alumni').length+' alumni';
-  const pending=f.querySelector('.smart-attendance-filter input');if(pending)pending.dispatchEvent(new Event('change'));
+  const pending=f.querySelector('.smart-attendance-filter input');if(f.refreshAttendanceScope)f.refreshAttendanceScope();else if(pending)pending.dispatchEvent(new Event('change'));
   else for(const row of rows){const included=scoped.includes(row);row.dataset.inScope=String(included);row.hidden=!included}
  };
- const s=controls(refresh);attendanceState.set(f,s);const anchor=f.querySelector('.attendance-filters');if(anchor)anchor.after(s.bar);else f.prepend(s.bar);refresh(s);
+ const s=controls(refresh,true);attendanceState.set(f,s);const anchor=f.querySelector('.attendance-filters'),search=f.querySelector('#attSearch');if(anchor&&search){const batchWrap=el('div',undefined,'att-compact-batch'),catWrap=el('div',undefined,'att-compact-category'),searchWrap=el('div',undefined,'att-compact-search');batchWrap.append(s.batch);catWrap.append(s.category);anchor.append(batchWrap);search.before(searchWrap);searchWrap.append(search,catWrap);search.setAttribute('aria-label','Search name or code');f.classList.add('att-compact-ready');}else f.prepend(s.bar);refresh(s);
 }
 function applyChoices(s,selects){
  const byId=new Map(people().map(b=>[String(b.id),b]));let retained=0;

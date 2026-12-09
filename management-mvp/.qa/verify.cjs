@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const m=JSON.parse(fs.readFileSync('.qa/original-hashes.json','utf8'));
-for(const {file,sha} of m){if(!['lib/report-details.js','package.json','vercel.json','api/index.js','api/storage.js','index.html','app/index.html','work-order-flow.js','ux-audit.js','README.md'].includes(file))assert.equal(crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex'),file==='batch-filters.js'?'047f949980daf5e7689247b6537fb57d4ec7d850':sha,'Unexpected source change: '+file);if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})}
+for(const {file,sha} of m){if(!['lib/report-details.js','package.json','vercel.json','api/index.js','api/storage.js','index.html','app/index.html','work-order-flow.js','ux-audit.js','README.md'].includes(file))assert.equal(crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex'),file==='batch-filters.js'?'105114c26f41b493be315eee6bc6f0be28439e78':sha,'Unexpected source change: '+file);if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file})}
 const s=fs.readFileSync('lib/report-details.js','utf8');const ctx={module:{exports:{}},require};vm.runInNewContext(s+'\nmodule.exports.__qa={normal,cents,addCents};',ctx,{filename:'report-details.js'});
 const {normal,cents,addCents}=ctx.module.exports.__qa;let pass=0;
 function test(name,fn){fn();pass++;console.log('DIVA_TEST PASS '+name)}

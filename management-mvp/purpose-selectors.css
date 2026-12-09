@@ -31,3 +31,24 @@
  .purpose-month-dialog button[aria-pressed=true]{background:#362C28;color:white;border-color:#362C28}
  .purpose-month-dialog button:disabled{opacity:.35}
 }
+
+/* Approved compact manager attendance; preserve individual marking and Save. */
+#root .manager-layout form.att-compact-ready .attendance-filters{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr)!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important}
+#root .manager-layout form.att-compact-ready .attendance-roster-size,#root .manager-layout form.att-compact-ready label[for=managerAttendanceDate],#root .manager-layout form.att-compact-ready label[for=attSearch],#root .manager-layout form.att-compact-ready #attendanceCount[data-att-state=ready]{display:none!important}
+#root .manager-layout form.att-compact-ready .today-chip{display:block!important;background:transparent!important;padding:0!important;border:0!important;margin:0!important;min-width:0}
+#root .manager-layout form.att-compact-ready #managerAttendanceDate{width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;font-size:13px!important;padding:5px 6px!important;margin:0!important}
+#root .manager-layout form.att-compact-ready .att-compact-batch{min-width:0;justify-self:end;width:fit-content;max-width:100%}
+#root .manager-layout form.att-compact-ready .att-compact-batch :is(select,button.diva-picker-trigger){width:auto!important;max-width:100%!important;min-width:0!important;min-height:44px!important;font-size:12px!important;padding:6px 9px!important;margin:0!important}
+#root .manager-layout form.att-compact-ready .att-compact-search{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 4px 0 8px;margin:0 0 8px;min-width:0}
+#root .manager-layout form.att-compact-ready .att-compact-search #attSearch{flex:1;min-width:0;width:0!important;min-height:44px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:14px!important;padding:6px 2px!important;margin:0!important}
+#root .manager-layout form.att-compact-ready .att-compact-category{flex:0 0 auto;border-left:1px solid var(--line);padding-left:4px;max-width:35%;min-width:0}
+#root .manager-layout form.att-compact-ready .att-compact-category :is(select,button.diva-picker-trigger){width:auto!important;max-width:100%!important;min-width:0!important;min-height:44px!important;border:0!important;background:transparent!important;font-size:12px!important;padding:4px 6px!important;box-shadow:none!important;margin:0!important}
+#root .manager-layout form.att-compact-ready .att-compact-category .diva-picker-trigger>span:first-child{font-size:12px!important}
+#root .manager-layout form.att-compact-ready .att-compact-category .diva-picker-chevron{background:transparent!important}
+#root .manager-layout form.att-compact-ready .attrow{padding:6px 0!important}
+#root .manager-layout form.att-compact-ready #attendanceCount[data-att-state=error]{display:block!important;border:1px solid var(--red)!important;color:var(--red)!important}
+@media(max-width:350px){#root .manager-layout form.att-compact-ready .attendance-filters{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;gap:4px!important}#root .manager-layout form.att-compact-ready .att-compact-batch .diva-picker-trigger>span:first-child{font-size:11px!important}}
+
+#root .manager-layout [data-manager-screen=Attendance] form.att-compact-ready .attendance-filters>.today-chip:first-child{grid-column:1!important;grid-row:1!important;align-self:center!important}
+#root .manager-layout [data-manager-screen=Attendance] form.att-compact-ready .attendance-filters>.attendance-roster-size{display:none!important}
+#root .manager-layout [data-manager-screen=Attendance] form.att-compact-ready .attendance-filters>.att-compact-batch{grid-column:2!important;grid-row:1!important;align-self:center!important}
