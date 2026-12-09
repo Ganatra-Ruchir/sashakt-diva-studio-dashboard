@@ -1,7 +1,8 @@
 'use strict';
 const legacy=require('./index.js');
 const {Pool}=require('pg');
-let pool;const db=()=>pool||(pool=new Pool({connectionString:process.env.DATABASE_URL,max:2,connectionTimeoutMillis:5000}));
+const {verifiedConnectionString}=require('../lib/db-config.js');
+let pool;const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const validId=v=>{const s=String(v??'');if(!/^[1-9]\d{0,14}$/.test(s))fail(400,'Invalid record ID');return s};
 const field=(v,max,required=true)=>{const s=String(v??'').trim();if((required&&!s)||s.length>max)fail(400,'Invalid or missing field');return s};

@@ -1,8 +1,9 @@
 'use strict';
 const legacy=require('./index.js');
 const {Pool}=require('pg');
+const {verifiedConnectionString}=require('../lib/db-config.js');
 let pool;
-const db=()=>pool||(pool=new Pool({connectionString:process.env.DATABASE_URL,max:2,connectionTimeoutMillis:5000}));
+const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const field=(v,max)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max)fail(400,'Invalid or missing field');return v.trim()};
 async function authenticate(req){

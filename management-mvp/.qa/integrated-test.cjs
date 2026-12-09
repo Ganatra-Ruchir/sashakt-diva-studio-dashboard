@@ -20,4 +20,11 @@ t('manager dashboard is authorized and excludes demo roster',()=>{const allow=co
 t('admin orders includes unallocated receipts and honors state',()=>{const branch=core.slice(core.indexOf("if(a==='admin_orders'){"),core.indexOf("if(a==='historical_income'){"));assert.ok(branch.includes('LEFT JOIN a ON a.order_id=o.id'));assert.ok(branch.includes("OR status=$3"));});
 t('storage owner is read-only',()=>{const storage=fs.readFileSync('api/storage.js','utf8');assert.ok(storage.includes("b.action!=='storage_list'&&auth.role==='owner'"));});
 t('completion replay validates original quantity and date',()=>assert.ok(core.includes("Request reference already used for different completion details.")));
+
+const {verifiedConnectionString}=require('../lib/db-config.js'),{Client}=require('pg');
+for(const mode of ['prefer','require','verify-ca','verify-full','disable','no-verify'])t('TLS full verification replaces '+mode,()=>{const uri=verifiedConnectionString('postgresql://fixture:p%40ss@db.example.test/app?application_name=fixture&sslmode='+mode);const u=new URL(uri);assert.equal(u.searchParams.get('sslmode'),'verify-full');assert.equal(u.searchParams.get('application_name'),'fixture');assert.equal(u.password,'p%40ss');const cp=new Client({connectionString:uri}).connectionParameters;assert.ok(cp.ssl);assert.notEqual(cp.ssl.rejectUnauthorized,false);assert.equal(cp.host,'db.example.test')});
+t('TLS configuration missing is rejected',()=>assert.throws(()=>verifiedConnectionString('')));
+t('TLS configuration wrong scheme is rejected',()=>assert.throws(()=>verifiedConnectionString('https://example.test/db')));
+for(const f of ['index','storage','admin-kpis','catalog','roster','studio'])t('TLS applied '+f,()=>{const s=fs.readFileSync('api/'+f+'.js','utf8');assert.ok(s.includes("require('../lib/db-config.js')")&&s.includes('connectionString:verifiedConnectionString()'));});
+
 console.log('INTEGRATED_TEST_TOTAL '+pass+' passed; no database or HTTP tests performed');

@@ -1,8 +1,9 @@
 const {managerDay,username:normalizedUsername,loginFailure}=require('../lib/manager-policy.js');
 const {Pool}=require('pg');
+const {verifiedConnectionString}=require('../lib/db-config.js');
 const crypto=require('node:crypto');
 let pool;
-const db=()=>pool||(pool=new Pool({connectionString:process.env.DATABASE_URL,max:3,connectionTimeoutMillis:5000}));
+const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:3,connectionTimeoutMillis:5000}));
 const positive=v=>{const s=money(v);if(Number(s)<=0)fail(400,'Amount must be greater than zero');return s};
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const fail=(n,m)=>{const e=new Error(m);e.status=n;throw e};

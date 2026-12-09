@@ -1,8 +1,9 @@
 'use strict';
 const legacy=require('./index.js');
 const {Pool}=require('pg');
+const {verifiedConnectionString}=require('../lib/db-config.js');
 let pool;
-function db(){if(!pool){if(!process.env.DATABASE_URL)throw new Error('Database not configured');const uri=new URL(process.env.DATABASE_URL);uri.searchParams.set('sslmode','verify-full');pool=new Pool({connectionString:uri.toString(),max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});}return pool;}
+function db(){if(!pool){if(!process.env.DATABASE_URL)throw new Error('Database not configured');pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});}return pool;}
 const failure=(status,message)=>Object.assign(new Error(message),{status});
 async function authenticate(req){
  const handler=typeof legacy==='function'?legacy:legacy.default;
