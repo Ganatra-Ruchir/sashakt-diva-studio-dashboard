@@ -43,7 +43,7 @@ async function run(db,deps={...data,...google,...mail}){
  if(!lock.rows[0].ok)return {status:'busy'};
  const jobs={},result={};
  try{
-  const states=await db.query("SELECT target,phase,last_verified_at IS NULL OR last_verified_at<now()-interval '1 hour' AS stale FROM diva_reliability.publication_state");
+  const states=await db.query("SELECT p.target,p.phase,p.last_verified_at IS NULL OR p.last_verified_at<now()-interval '1 hour' AS stale,EXISTS(SELECT 1 FROM diva_reliability.sync_jobs j WHERE j.target=p.target AND j.status IN ('queued','running')) AS pending FROM diva_reliability.publication_state p");
   data.check(states.rowCount===2,'PUBLICATION_STATE_MISSING');
   const clock=(await db.query("SELECT to_char(now() AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI:SS') stamp")).rows[0].stamp;
   const date=clock.slice(0,10);
@@ -53,7 +53,7 @@ async function run(db,deps={...data,...google,...mail}){
    const state=states.rows.find(r=>r.target===target);
    if(state.phase!=='idle'){result[target]={status:'blocked',error:'PUBLICATION_UNCERTAIN'};continue}
    jobs[target]=(await db.query('SELECT * FROM diva_reliability.claim($1,100,900)',[target])).rows;
-   if(jobs[target].length||state.stale||emailDue)due.push(target);else result[target]={status:'unchanged'};
+   if(jobs[target].length||(!state.pending&&(state.stale||emailDue)))due.push(target);else result[target]={status:'unchanged'};
   }
   if(!due.length)return {status:Object.values(result).some(r=>r.status==='blocked')?'blocked':'unchanged',...result};
   let snap;
