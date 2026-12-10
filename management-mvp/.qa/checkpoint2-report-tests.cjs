@@ -55,6 +55,11 @@ t('row growth and summary formulas extend',()=>{const f=fixture();f.data[710301]
 t('email exact date, studio distinct women, no rejection column',()=>{const r=mail.render(fixture(),'2026-12-10');assert.match(r.html,/Women assigned work: 1/);assert.doesNotMatch(r.html,/rejected/i);assert.match(r.html,/No work assigned that day/);assert.match(r.html,/not confirmed earnings or cash paid/);assert.match(r.html,/₹16.45/);assert.equal((r.html.match(/<th /g)||[]).length,4);assert.ok(r.text.includes('Studio B'));assert.equal(r.subject,'[TEST] Diva Daily Work & Income | 2026-12-10')});
 t('email escapes user-supplied vendor labels',()=>{const f=fixture();f.data[710302][0][2]='<script>';assert.doesNotMatch(mail.render(f,'2026-12-10').html,/<script>/)});
 t('MIME includes plain text and HTML',()=>{const r=mail.render(fixture(),'2026-12-10');const raw=Buffer.from(mail.mime(r),'base64url').toString();assert.match(raw,/multipart\/alternative/);assert.match(raw,/Content-Type: text\/plain/);assert.match(raw,/Content-Type: text\/html/);assert.match(raw,/To: ruchir.ganatra@elixirindia.org/)});
+for(const target of ['elixir','gifting']){
+ t(target+' recovery manifest contains no names or raw amounts',()=>{const f={...fixture(),publicationId:'test-unique-run'},g=before(target),p=sheets.makePlan(target,f,metadata(target),g),m=sheets.recoveryManifest(p);assert.equal(m.length,target==='elixir'?13:3);assert.ok(m.every(x=>/^[0-9a-f]{64}$/.test(x.hash)));assert.doesNotMatch(JSON.stringify(m),/Fixture person|Studio A|16\.45|Vendor/);assert.equal(sheets.verifyRecovery(target,m,apply(g,p)),true);});
+ t(target+' old snapshot cannot satisfy new publication marker',()=>{const g=before(target),p=sheets.makePlan(target,{...fixture(),publicationId:'new-run'},metadata(target),g),prior=sheets.makePlan(target,{...fixture(),publicationId:'old-run'},metadata(target),g);assert.throws(()=>sheets.verifyRecovery(target,sheets.recoveryManifest(p),apply(g,prior)),/RECOVERY_HASH_MISMATCH/)});
+ t(target+' recovery refuses stale rows outside new snapshot',()=>{const g=before(target),p=sheets.makePlan(target,{...fixture(),publicationId:'run'},metadata(target),g),after=apply(g,p);const sh=after.sheets.find(s=>s.properties.sheetId!==0);sh.data[0].rowData[8]={values:[val('unexpected')]};assert.throws(()=>sheets.verifyRecovery(target,sheets.recoveryManifest(p),after),/RECOVERY_STALE_ROWS/)});
+}
 t('only definitive API rejection considered safe',()=>{assert.equal(worker.definitelyRejected({code:'GOOGLE_HTTP_429'}),true);assert.equal(worker.definitelyRejected({code:'GOOGLE_TRANSPORT'}),false);assert.equal(worker.definitelyRejected({code:'GOOGLE_HTTP_500'}),false)});
 (async()=>{
  let sentCalls=0;
@@ -78,5 +83,16 @@ t('only definitive API rejection considered safe',()=>{assert.equal(worker.defin
  await assert.rejects(worker.publishTarget(db,'elixir',fixture(),[],deps),/mismatch/);assert.equal(guard,'uncertain');tests++;console.log('REPORT PASS readback failure quarantines committed write');
  guard='idle';deps.verify=async()=>true;const result=await worker.publishTarget(db,'elixir',fixture(),[{id:1,lease_token:'fixture'}],deps);
  assert.equal(result.status,'verified');assert.equal(guard,'idle');assert.equal(finalized,true);tests++;console.log('REPORT PASS successful readback acknowledges jobs');
+ let recoveryWrites=0,recoveryReads=0;
+ const recoveryDb={query:async(sql,args)=>{
+  if(sql.startsWith('SELECT phase,run_id'))return {rows:[{phase:'uncertain',run_id:'run-fixture',verification_manifest:[{id:710121}]}]};
+  if(sql.startsWith('UPDATE diva_reliability.publication_state')){recoveryWrites++;return {rowCount:1}}
+  if(sql.startsWith('INSERT INTO diva_reliability.sync_jobs'))return {rowCount:1};
+  return {rowCount:1,rows:[]};
+ }};
+ await assert.rejects(worker.recoverTarget(recoveryDb,'elixir',{recover:async()=>{recoveryReads++;throw Error('hash mismatch')}}),/hash mismatch/);
+ assert.equal(recoveryWrites,0);tests++;console.log('REPORT PASS mismatched readback leaves uncertain guard untouched');
+ const recovered=await worker.recoverTarget(recoveryDb,'elixir',{recover:async()=>{recoveryReads++;return true}});
+ assert.equal(recovered.status,'recovered');assert.equal(recovered.action,'readback_only');assert.equal(recoveryWrites,1);assert.equal(recoveryReads,2);tests++;console.log('REPORT PASS successful uncertain recovery uses readback only');
  console.log('REPORT_TOTAL '+tests+' passed; mocked Google and worker database adapters, no live writes');
 })().catch(e=>{console.error(e);process.exitCode=1});
