@@ -1,3 +1,8 @@
+-- Production deployment: use a single transaction, during a quiet maintenance window.
+-- Fail quickly rather than blocking studio staff; rerun from a clean rollback if locked.
+SET LOCAL lock_timeout = '5s';
+LOCK TABLE public.studio_work_orders, public.studio_work_assignments, public.audit_log IN SHARE ROW EXCLUSIVE MODE;
+
 -- Apply transactionally after verified backup; tested on isolated Neon branch.
 CREATE SCHEMA diva_reliability;
 
