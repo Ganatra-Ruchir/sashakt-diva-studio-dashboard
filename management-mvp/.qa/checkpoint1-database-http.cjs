@@ -98,6 +98,7 @@ async function main(){
  const missing=await expect('owner health before reporting migration','/api',{action:'system_health'},owner.cookie);
  assert.equal(missing.body.installed,false);
  await c.query('BEGIN;'+read('../db/checkpoint2-publication.sql')+'COMMIT;');
+ await c.query('BEGIN;'+read('../db/checkpoint3-recovery.sql')+'COMMIT;');
  const h=await expect('owner sees real reporting health','/api',{action:'system_health'},owner.cookie);
  assert.equal(h.body.installed,true);assert.equal(h.body.targets.length,2);assert.equal(h.body.enabled,false);assert.ok(!JSON.stringify(h.body).includes('fixture-only'));
  const audit=await expect('owner aggregate data audit','/api',{action:'report_audit'},owner.cookie);assert.equal(audit.body.passed,true);
@@ -109,7 +110,17 @@ async function main(){
  await c.query("UPDATE diva_reliability.publication_state SET phase='uncertain',run_id=gen_random_uuid(),expected_digest='fixture-digest' WHERE target='gifting'");
  await expect('uncertain publication cannot be manually replayed','/api',{action:'report_retry',target:'gifting'},owner.cookie,409);
  await expect('uncertain publication cannot be queued','/api',{action:'report_queue',target:'gifting'},owner.cookie,409);
- await c.query("UPDATE diva_reliability.publication_state SET phase='idle',run_id=NULL,expected_digest=NULL WHERE target='gifting'");
+ const recoveryWorker=require('../lib/report-worker');
+ const rec=(await c.query("UPDATE diva_reliability.publication_state SET verification_manifest=$1::jsonb WHERE target='gifting' RETURNING run_id",[JSON.stringify([{id:710301,last:4,width:5,count:1,hash:'a'.repeat(64)}])])).rows[0];
+ await assert.rejects(recoveryWorker.recoverTarget(c,'gifting',{recover:async()=>{throw Error('readback mismatch')}}),/readback mismatch/);
+ assert.equal((await c.query("SELECT phase FROM diva_reliability.publication_state WHERE target='gifting'")).rows[0].phase,'uncertain');pass('real database retains uncertainty after failed recovery readback');
+ const recovered=await recoveryWorker.recoverTarget(c,'gifting',{recover:async(target,manifest)=>{assert.equal(target,'gifting');assert.equal(manifest[0].id,710301);return true}});
+ assert.equal(recovered.status,'recovered');
+ const stateAfter=(await c.query("SELECT phase,run_id,verification_manifest,last_verified_at FROM diva_reliability.publication_state WHERE target='gifting'")).rows[0];
+ assert.equal(stateAfter.phase,'idle');assert.equal(stateAfter.run_id,null);assert.equal(stateAfter.verification_manifest,null);assert.ok(stateAfter.last_verified_at);
+ assert.equal((await c.query("SELECT count(*)::int n FROM diva_reliability.sync_jobs WHERE transaction_key=$1 AND target='gifting'",['recovered-'+rec.run_id])).rows[0].n,1);
+ pass('real database atomically recovers verified publication and queues fresh snapshot');
+
  const history=await c.query("SELECT count(*)::int n FROM audit_log WHERE action IN ('report_retry','report_queue')");assert.equal(history.rows[0].n,2);pass('manual reporting controls recorded in audit trail');
  await expect('manager logout','/api',{action:'logout'},manager.cookie);
  await expect('revoked session rejected','/api',{action:'me'},manager.cookie,401);
