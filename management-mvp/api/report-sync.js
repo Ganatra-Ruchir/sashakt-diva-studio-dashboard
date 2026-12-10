@@ -6,7 +6,9 @@ module.exports=async(req,res)=>{
  if(!['GET','POST'].includes(req.method))return res.status(405).json({error:'METHOD'});
  const secret=process.env.DIVA_REPORT_TRIGGER_SECRET||'';
  const expected=Buffer.from('Bearer '+secret),supplied=Buffer.from(req.headers.authorization||'');
- if(secret.length<32||expected.length!==supplied.length||!crypto.timingSafeEqual(expected,supplied))return res.status(401).json({error:'UNAUTHORIZED'});
+ const bearer=secret.length>=32&&expected.length===supplied.length&&crypto.timingSafeEqual(expected,supplied);
+ const oidc=(!bearer&&process.env.DIVA_REPORT_GITHUB_OIDC==='true'&&req.method==='POST'&&await require('../lib/report-oidc').verifyScheduler(String(req.headers.authorization||'').replace(/^Bearer /,'')));
+ if(!bearer&&!oidc)return res.status(401).json({error:'UNAUTHORIZED'});
  if(process.env.DIVA_REPORT_ENABLED!=='true'||process.env.VERCEL_ENV!=='production')return res.status(503).json({error:'REPORT_DISABLED'});
  try{
   const r=await runConfigured();
