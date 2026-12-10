@@ -7,7 +7,7 @@
     "exceljs": "4.4.0"
   },
   "scripts": {
-    "test": "node .qa/verify.cjs && node .qa/integrated-test.cjs && node .qa/xlsx-regression.cjs && node .qa/archive-regression.cjs"
+    "test": "node .qa/verify.cjs && node .qa/integrated-test.cjs && node .qa/xlsx-regression.cjs && node .qa/archive-regression.cjs && node .qa/checkpoint1-replay.cjs"
   },
   "overrides": {
     "unzipper": "0.12.5",
