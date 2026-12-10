@@ -1,5 +1,5 @@
 'use strict';
-const {books,choose,width,range,makePlan,verifyPlan}=require('./report-sheets');
+const {books,choose,width,range,makePlan,verifyPlan,recoveryManifest,verifyRecovery}=require('./report-sheets');
 const {check}=require('./report-data');
 const crypto=require('node:crypto');
 const code=(name)=>Object.assign(new Error(name),{code:name});
@@ -73,5 +73,19 @@ async function verify(target,plan,api=client(target.toUpperCase())){
  }
  return verifyPlan(plan,await grids(api,id,ranges));
 }
+async function recover(target,manifest,api=client(target.toUpperCase())){
+ const id=books[target];check(id,'TARGET');
+ const meta=await api(sheetBase,id,{fields:metaFields});
+ check(meta.spreadsheetId===id&&Array.isArray(meta.sheets),'WORKBOOK_ID');
+ const ranges=[];
+ for(const s of choose(target)){
+  const p=meta.sheets.find(x=>x.properties.sheetId===s.id)?.properties;
+  check(p&&p.title===s.title&&p.gridProperties.columnCount>=width(s),'SHEET_IDENTITY');
+  const n=p.gridProperties.rowCount;check(n>=3&&n<=30000,'GRID_LIMIT');
+  for(let start=1;start<=n;start+=1000)ranges.push(range(s,Math.min(n,start+999)).replace('!A1:','!A'+start+':'));
+ }
+ const grid=await grids(api,id,ranges);
+ return verifyRecovery(target,manifest,grid);
+}
 const digest=plan=>crypto.createHash('sha256').update(JSON.stringify(plan.expected)).digest('hex');
-module.exports={request,accessToken,client,prepare,publish,verify,digest,grids,gridFieldsCorrect};
+module.exports={request,accessToken,client,prepare,publish,verify,digest,grids,gridFieldsCorrect,recoveryManifest,recover};
