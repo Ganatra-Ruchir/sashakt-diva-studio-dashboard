@@ -1,0 +1,478 @@
+[
+  {
+    "id": 710121,
+    "title": "Live Admin KPIs",
+    "columns": [
+      "month_start",
+      "studio",
+      "current_active_beneficiaries",
+      "attendance_entries",
+      "attendance_beneficiaries",
+      "attendance_days",
+      "present_entries",
+      "absent_entries",
+      "other_attendance_entries",
+      "attendance_pct",
+      "unique_present_beneficiaries",
+      "latest_attendance_date",
+      "latest_present",
+      "latest_absent",
+      "work_orders",
+      "received_pieces",
+      "assignments",
+      "assigned_pieces",
+      "assigned_value",
+      "currently_pending_assignments",
+      "currently_pending_pieces",
+      "currently_pending_value",
+      "unassigned_received_pieces",
+      "completed_pieces",
+      "earned_income",
+      "earners",
+      "verified_income",
+      "verified_beneficiaries",
+      "unresolved_days",
+      "logged_activities"
+    ],
+    "numeric": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "keys": [
+      0,
+      1
+    ],
+    "sql": "SELECT month_start,studio,current_active_beneficiaries,attendance_entries,attendance_beneficiaries,attendance_days,present_entries,absent_entries,other_attendance_entries,attendance_pct,unique_present_beneficiaries,latest_attendance_date,latest_present,latest_absent,work_orders,received_pieces,assignments,assigned_pieces,assigned_value,currently_pending_assignments,currently_pending_pieces,currently_pending_value,unassigned_received_pieces,completed_pieces,earned_income,earners,verified_income,verified_beneficiaries,unresolved_days,logged_activities FROM public.diva_admin_kpis_v1 ORDER BY month_start DESC,studio"
+  },
+  {
+    "id": 710120,
+    "title": "Admin Activity Snapshot",
+    "columns": [
+      "month_start",
+      "studio",
+      "attendance_entries",
+      "attendance_beneficiaries",
+      "attendance_days",
+      "work_orders",
+      "received_pieces",
+      "assignments",
+      "assigned_pieces",
+      "assigned_value",
+      "currently_pending_assignments",
+      "currently_pending_pieces",
+      "currently_pending_value",
+      "completed_pieces",
+      "earned_income",
+      "earners",
+      "verified_income",
+      "verified_beneficiaries",
+      "unresolved_days",
+      "logged_activities"
+    ],
+    "numeric": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "keys": [
+      0,
+      1
+    ],
+    "sql": "SELECT month_start,studio,attendance_entries,attendance_beneficiaries,attendance_days,work_orders,received_pieces,assignments,assigned_pieces,assigned_value,currently_pending_assignments,currently_pending_pieces,currently_pending_value,completed_pieces,earned_income,earners,verified_income,verified_beneficiaries,unresolved_days,logged_activities FROM diva_admin_monthly_activity_v1 ORDER BY month_start DESC,studio"
+  },
+  {
+    "id": 710122,
+    "title": "CRM Attendance Detail",
+    "columns": [
+      "work_date",
+      "studio",
+      "code",
+      "name",
+      "batch",
+      "category",
+      "status",
+      "saved_at"
+    ],
+    "numeric": [],
+    "keys": [
+      0,
+      1,
+      2
+    ],
+    "sql": "SELECT to_char(a.work_date,'YYYY-MM-DD') AS work_date,s.name AS studio,b.code,b.name,b.batch,b.category,a.status,to_char(a.marked_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI:SS') AS saved_at FROM attendance a JOIN beneficiaries b ON b.id=a.beneficiary_id AND b.studio_id=a.studio_id JOIN studios s ON s.id=a.studio_id WHERE b.code NOT LIKE 'DEMO-%' ORDER BY a.work_date DESC,s.name,b.code"
+  },
+  {
+    "id": 710123,
+    "title": "CRM Daily Income",
+    "columns": [
+      "work_date",
+      "studio",
+      "code",
+      "name",
+      "manager_income",
+      "beneficiary_income",
+      "verified_income",
+      "status"
+    ],
+    "numeric": [
+      4,
+      5,
+      6
+    ],
+    "keys": [
+      0,
+      1,
+      2
+    ],
+    "sql": "SELECT to_char(d.work_date,'YYYY-MM-DD') AS work_date,s.name AS studio,b.code,b.name,d.manager_income,d.beneficiary_income,d.verified_income,d.status FROM diva_income_day d JOIN beneficiaries b ON b.id=d.beneficiary_id AND b.studio_id=d.studio_id JOIN studios s ON s.id=d.studio_id WHERE NOT d.is_demo ORDER BY d.work_date DESC,s.name,b.code"
+  },
+  {
+    "id": 710124,
+    "title": "CRM Monthly Income",
+    "columns": [
+      "month",
+      "studio",
+      "code",
+      "name",
+      "manager_income",
+      "beneficiary_income",
+      "verified_income",
+      "unresolved_mismatches",
+      "pending_days"
+    ],
+    "numeric": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "keys": [
+      0,
+      1,
+      2
+    ],
+    "sql": "SELECT to_char(v.month_start,'YYYY-MM-DD') AS month,s.name AS studio,b.code,b.name,v.manager_income,v.beneficiary_income,v.verified_income,v.unresolved_mismatches,v.pending_days FROM diva_data_monthly_verification v JOIN beneficiaries b ON b.id=v.beneficiary_id AND b.studio_id=v.studio_id JOIN studios s ON s.id=v.studio_id WHERE b.code NOT LIKE 'DEMO-%' ORDER BY v.month_start DESC,s.name,b.code"
+  },
+  {
+    "id": 710125,
+    "title": "CRM Batch Income Detail",
+    "columns": [
+      "month",
+      "financial_year_start",
+      "studio",
+      "code",
+      "beneficiary_name",
+      "batch",
+      "category",
+      "partner",
+      "completed_pieces",
+      "manager_income"
+    ],
+    "numeric": [
+      1,
+      8,
+      9
+    ],
+    "keys": [
+      0,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "sql": "SELECT to_char(month_start,'YYYY-MM-DD') AS month,financial_year_start,studio,code,beneficiary_name,batch,category,partner,completed_pieces,manager_income FROM diva_data_monthly_summary ORDER BY month_start DESC,studio,code,batch,category,partner"
+  },
+  {
+    "id": 710126,
+    "title": "CRM Work Orders",
+    "columns": [
+      "order_id",
+      "received_date",
+      "studio",
+      "vendor",
+      "product",
+      "received",
+      "vendor_rate",
+      "assigned",
+      "stored",
+      "accepted",
+      "rejected",
+      "pending",
+      "saved_at"
+    ],
+    "numeric": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "keys": [
+      0
+    ],
+    "sql": "WITH a AS (SELECT order_id,sum(pieces) assigned FROM studio_work_assignments GROUP BY order_id),g AS (SELECT a.order_id,sum(p.accepted) accepted,sum(p.rejected) rejected FROM studio_work_progress p JOIN studio_work_assignments a ON a.id=p.assignment_id GROUP BY a.order_id) SELECT o.id::text order_id,o.received_date::text received_date,s.name studio,v.name vendor,pr.name product,o.pieces_received received,o.vendor_rate,coalesce(a.assigned,0) assigned,o.pieces_received-coalesce(a.assigned,0) stored,coalesce(g.accepted,0) accepted,coalesce(g.rejected,0) rejected,coalesce(a.assigned,0)-coalesce(g.accepted,0)-coalesce(g.rejected,0) pending,to_char(o.created_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI:SS') saved_at FROM studio_work_orders o JOIN studios s ON s.id=o.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products pr ON pr.id=o.product_id LEFT JOIN a ON a.order_id=o.id LEFT JOIN g ON g.order_id=o.id WHERE v.name !~* '^DEMO' AND pr.name !~* '^DEMO' ORDER BY o.received_date DESC,o.id"
+  },
+  {
+    "id": 710127,
+    "title": "CRM Work Assignments",
+    "columns": [
+      "assignment_id",
+      "order_id",
+      "studio",
+      "code",
+      "name",
+      "batch",
+      "category",
+      "partner",
+      "assigned",
+      "rate",
+      "accepted",
+      "rejected",
+      "remaining",
+      "pending_value",
+      "earned",
+      "completed_date"
+    ],
+    "numeric": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "keys": [
+      0
+    ],
+    "sql": "WITH g AS (SELECT w.assignment_id,sum(w.accepted) accepted,sum(w.rejected) rejected,sum(coalesce(a.income,0)) earned FROM studio_work_progress w LEFT JOIN allocations a ON a.production_id=w.production_id AND a.beneficiary_id=(SELECT beneficiary_id FROM studio_work_assignments WHERE id=w.assignment_id) GROUP BY w.assignment_id) SELECT a.id::text assignment_id,a.order_id::text order_id,s.name studio,b.code,b.name,a.batch_at_assignment batch,a.category_at_assignment category,a.partner_at_assignment partner,a.pieces assigned,a.rate,coalesce(g.accepted,0) accepted,coalesce(g.rejected,0) rejected,a.pieces-coalesce(g.accepted,0)-coalesce(g.rejected,0) remaining,(a.pieces-coalesce(g.accepted,0)-coalesce(g.rejected,0))*a.rate pending_value,g.earned,a.completed_date::text completed_date FROM studio_work_assignments a JOIN studios s ON s.id=a.studio_id JOIN beneficiaries b ON b.id=a.beneficiary_id AND b.studio_id=a.studio_id LEFT JOIN g ON g.assignment_id=a.id WHERE b.code NOT LIKE 'DEMO-%' ORDER BY a.order_id DESC,a.id"
+  },
+  {
+    "id": 710128,
+    "title": "CRM Work Progress",
+    "columns": [
+      "progress_id",
+      "assignment_id",
+      "order_id",
+      "work_date",
+      "studio",
+      "code",
+      "name",
+      "batch",
+      "accepted",
+      "rejected",
+      "rate",
+      "earned",
+      "saved_at"
+    ],
+    "numeric": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "keys": [
+      0
+    ],
+    "sql": "SELECT w.id::text progress_id,a.id::text assignment_id,a.order_id::text order_id,w.work_date::text work_date,s.name studio,b.code,b.name,a.batch_at_assignment batch,w.accepted,w.rejected,a.rate,(SELECT sum(al.income) FROM allocations al WHERE al.production_id=w.production_id AND al.beneficiary_id=a.beneficiary_id AND al.studio_id=a.studio_id) earned,to_char(w.created_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI:SS') saved_at FROM studio_work_progress w JOIN studio_work_assignments a ON a.id=w.assignment_id JOIN studios s ON s.id=a.studio_id JOIN beneficiaries b ON b.id=a.beneficiary_id AND b.studio_id=a.studio_id WHERE b.code NOT LIKE 'DEMO-%' ORDER BY w.work_date DESC,w.id"
+  },
+  {
+    "id": 710129,
+    "title": "CRM Daily Activities",
+    "columns": [
+      "activity_id",
+      "activity_date",
+      "studio",
+      "title",
+      "notes"
+    ],
+    "numeric": [],
+    "keys": [
+      0
+    ],
+    "sql": "SELECT a.id::text activity_id,a.activity_date::text activity_date,s.name studio,a.title,a.notes FROM studio_activities a LEFT JOIN studios s ON s.id=a.studio_id ORDER BY a.activity_date DESC,a.id"
+  },
+  {
+    "id": 710130,
+    "title": "CRM Financial Records",
+    "columns": [
+      "record_key",
+      "record_date",
+      "studio",
+      "record_type",
+      "code",
+      "name",
+      "amount",
+      "outside_income",
+      "category",
+      "reference"
+    ],
+    "numeric": [
+      6,
+      7
+    ],
+    "keys": [
+      0
+    ],
+    "sql": "SELECT 'self-income:'||i.id record_key,i.work_date::text record_date,s.name studio,'Self income' record_type,b.code,b.name,i.income amount,i.outside_income,NULL::text category,NULL::text reference FROM self_income i JOIN studios s ON s.id=i.studio_id JOIN beneficiaries b ON b.id=i.beneficiary_id AND b.studio_id=i.studio_id WHERE b.code NOT LIKE 'DEMO-%' UNION ALL SELECT 'payment:'||p.id,p.payment_date::text,s.name,'Payment',b.code,b.name,p.amount,NULL,NULL,p.reference FROM payments p JOIN studios s ON s.id=p.studio_id JOIN beneficiaries b ON b.id=p.beneficiary_id AND b.studio_id=p.studio_id WHERE b.code NOT LIKE 'DEMO-%' UNION ALL SELECT 'expense:'||e.id,e.expense_date::text,s.name,'Expense',NULL,NULL,e.amount,NULL,e.category,e.expense_reference FROM expenses e JOIN studios s ON s.id=e.studio_id UNION ALL SELECT 'approval:'||i.studio_id||':'||i.beneficiary_id||':'||i.work_date,i.work_date::text,s.name,'Income approval',b.code,b.name,i.approved_income,NULL,NULL,i.reason FROM income_reviews i JOIN studios s ON s.id=i.studio_id JOIN beneficiaries b ON b.id=i.beneficiary_id AND b.studio_id=i.studio_id WHERE b.code NOT LIKE 'DEMO-%' ORDER BY record_date DESC,record_key"
+  },
+  {
+    "id": 710201,
+    "title": "ERP Daily Work",
+    "columns": [
+      "work_date",
+      "studio",
+      "vendor",
+      "product",
+      "rate",
+      "completed",
+      "rejected",
+      "income",
+      "women"
+    ],
+    "numeric": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "keys": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sql": "SELECT w.work_date::text AS work_date,s.name AS studio,v.name AS vendor,pr.name AS product,a.rate,SUM(w.accepted) AS completed,SUM(w.rejected) AS rejected,SUM(w.accepted*a.rate) AS income,COUNT(DISTINCT a.beneficiary_id) FILTER (WHERE w.accepted>0) AS women FROM studio_work_progress w JOIN studio_work_assignments a ON a.id=w.assignment_id JOIN studio_work_orders o ON o.id=a.order_id AND o.studio_id=a.studio_id JOIN beneficiaries b ON b.id=a.beneficiary_id AND b.studio_id=a.studio_id JOIN studios s ON s.id=a.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products pr ON pr.id=o.product_id WHERE b.code NOT LIKE 'DEMO-%' AND w.work_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date GROUP BY w.work_date,s.name,v.name,pr.name,a.rate ORDER BY w.work_date DESC,s.name,v.name,pr.name,a.rate"
+  },
+  {
+    "id": 710202,
+    "title": "ERP Daily Summary",
+    "columns": [
+      "work_date",
+      "studio",
+      "completed",
+      "rejected",
+      "income",
+      "women"
+    ],
+    "numeric": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "keys": [
+      0,
+      1
+    ],
+    "sql": "SELECT w.work_date::text AS work_date,s.name AS studio,SUM(w.accepted) AS completed,SUM(w.rejected) AS rejected,SUM(w.accepted*a.rate) AS income,COUNT(DISTINCT a.beneficiary_id) FILTER (WHERE w.accepted>0) AS women FROM studio_work_progress w JOIN studio_work_assignments a ON a.id=w.assignment_id JOIN studio_work_orders o ON o.id=a.order_id AND o.studio_id=a.studio_id JOIN beneficiaries b ON b.id=a.beneficiary_id AND b.studio_id=a.studio_id JOIN studios s ON s.id=a.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products pr ON pr.id=o.product_id WHERE b.code NOT LIKE 'DEMO-%' AND w.work_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date GROUP BY w.work_date,s.name ORDER BY w.work_date DESC,s.name"
+  },
+  {
+    "id": 710301,
+    "title": "Daily Income",
+    "columns": [
+      "work_date",
+      "studio",
+      "assigned",
+      "income",
+      "women"
+    ],
+    "numeric": [
+      2,
+      3,
+      4
+    ],
+    "keys": [
+      0,
+      1
+    ],
+    "sql": "SELECT e.work_date::text AS work_date,s.name studio,sum(e.pieces) AS assigned,sum(e.work_value) AS income,count(DISTINCT e.beneficiary_id) AS women FROM diva_reliability.work_assignment_events e JOIN studio_work_orders o ON o.id=e.order_id AND o.studio_id=e.studio_id JOIN beneficiaries b ON b.id=e.beneficiary_id AND b.studio_id=e.studio_id JOIN studios s ON s.id=e.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products pr ON pr.id=o.product_id WHERE b.code NOT LIKE 'DEMO-%' AND e.work_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date GROUP BY e.work_date,s.name ORDER BY e.work_date DESC,s.name"
+  },
+  {
+    "id": 710302,
+    "title": "Job Work Detail",
+    "columns": [
+      "work_date",
+      "studio",
+      "vendor",
+      "product",
+      "rate",
+      "assigned",
+      "income",
+      "women"
+    ],
+    "numeric": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "keys": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sql": "SELECT e.work_date::text AS work_date,s.name studio,v.name vendor,pr.name product,e.rate,sum(e.pieces) AS assigned,sum(e.work_value) AS income,count(DISTINCT e.beneficiary_id) AS women FROM diva_reliability.work_assignment_events e JOIN studio_work_orders o ON o.id=e.order_id AND o.studio_id=e.studio_id JOIN beneficiaries b ON b.id=e.beneficiary_id AND b.studio_id=e.studio_id JOIN studios s ON s.id=e.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products pr ON pr.id=o.product_id WHERE b.code NOT LIKE 'DEMO-%' AND e.work_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date GROUP BY e.work_date,s.name,v.name,pr.name,e.rate ORDER BY e.work_date DESC,s.name,v.name,pr.name,e.rate"
+  },
+  {
+    "id": 0,
+    "title": "Studio Summary",
+    "columns": [
+      "name",
+      "active"
+    ],
+    "numeric": [],
+    "keys": [
+      0
+    ],
+    "sql": "SELECT name,active FROM studios ORDER BY name"
+  }
+]
