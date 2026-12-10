@@ -71,7 +71,7 @@ function makePlan(target,snapshot,meta,grid){
   const next=source.map((r,i)=>s.id===0?[...r,...formulas(i+4,dailyEnd)]:r);
   const last=Math.max(oldLast,3+next.length),newGrid=Math.max(gridRows,last);
   if(newGrid>gridRows)requests.push({appendDimension:{sheetId:s.id,dimension:'ROWS',length:newGrid-gridRows}});
-  const timestamp=(target==='gifting'?'Assignment report':'Neon CRM export')+' · '+snapshot.stamp+' IST · '+next.length+' records';
+  const timestamp=(target==='gifting'?'Assignment report':'Neon CRM export')+' · '+snapshot.stamp+' IST · '+next.length+' records'+(snapshot.publicationId?' · sync '+snapshot.publicationId:'');
   if(s.id!==0)requests.push({updateCells:{start:{sheetId:s.id,rowIndex:0,columnIndex:0},rows:[{values:[entry(timestamp)]}],fields:'userEnteredValue'}});
   if(last>3){
    const cells=Array.from({length:last-3},(_,i)=>({values:Array.from({length:w},(_,j)=>entry(next[i]?.[j]??null))}));
@@ -94,4 +94,23 @@ function verifyPlan(plan,grid){
  }
  return true;
 }
-module.exports={books,headers,choose,width,range,formulas,makePlan,verifyPlan};
+const crypto=require('node:crypto');
+const hashExpected=e=>crypto.createHash('sha256').update(JSON.stringify({note:canonical(e.note),timestamp:e.timestamp,rows:e.rows.map(r=>r.map(canonical)),filter:e.filter})).digest('hex');
+function recoveryManifest(plan){return plan.expected.map(e=>({id:e.id,last:e.last,width:e.width,count:e.rows.length,hash:hashExpected(e)}))}
+function verifyRecovery(target,manifest,grid){
+ const specs=choose(target),byId=new Map(grid.sheets.map(s=>[s.properties.sheetId,s]));
+ check(grid.spreadsheetId===books[target]&&Array.isArray(manifest)&&manifest.length===specs.length&&new Set(manifest.map(e=>e.id)).size===specs.length,'RECOVERY_MANIFEST');
+ if(target==='gifting')check(grid.sheets.filter(s=>!s.properties.hidden).length===1&&byId.get(710301)?.properties.index===0&&!byId.get(710301)?.properties.hidden,'TRACKER_VISIBILITY');
+ for(const s of specs){
+  const m=manifest.find(e=>e.id===s.id),sheet=byId.get(s.id),rows=verifyHeader(s,sheet),w=width(s);
+  check(m&&m.width===w&&Number.isSafeInteger(m.count)&&m.count>=0&&Number.isSafeInteger(m.last)&&m.last>=m.count+3&&m.last<=30000&&/^[a-f0-9]{64}$/.test(m.hash),'RECOVERY_MANIFEST');
+  check(sheet.properties.gridProperties.rowCount>=m.last,'RECOVERY_GRID');
+  const filter=s.id===0?null:{sheetId:s.id,startRowIndex:2,endRowIndex:Math.max(3,3+m.count),startColumnIndex:0,endColumnIndex:w};
+  if(filter)check(Object.entries(filter).every(([k,v])=>sheet.basicFilter?.range?.[k]===v),'RECOVERY_FILTER');
+  const actual={note:value(rows.get(1)?.[0]),timestamp:s.id===0?null:value(rows.get(0)?.[0])?.stringValue,rows:Array.from({length:m.count},(_,i)=>Array.from({length:w},(_,j)=>value(rows.get(i+3)?.[j]))),filter};
+  check(hashExpected(actual)===m.hash,'RECOVERY_HASH_MISMATCH');
+  for(const [i,cs] of rows)if(i>=3+m.count)for(let j=0;j<w;j++)check(value(cs[j])==null,'RECOVERY_STALE_ROWS');
+ }
+ return true;
+}
+module.exports={books,headers,choose,width,range,formulas,makePlan,verifyPlan,recoveryManifest,verifyRecovery};
