@@ -42,3 +42,6 @@ jobs:
         env:
           CHECKPOINT1_TEST_DB: postgresql://diva_fixture:fixture-only@127.0.0.1:5432/diva_checkpoint1
         run: node .qa/checkpoint1-database-http.cjs
+
+      - name: Checkpoint 2 reporting regression
+        run: node .qa/checkpoint2-report-tests.cjs
