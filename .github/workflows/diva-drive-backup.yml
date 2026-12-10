@@ -27,6 +27,7 @@ jobs:
       - name: Encrypted private Drive backup
         env:
           DIVA_BACKUP_DATABASE_URL: ${{ secrets.DIVA_BACKUP_DATABASE_URL }}
+          DIVA_BACKUP_DRIVE_FOLDER_ID: ${{ secrets.DIVA_BACKUP_DRIVE_FOLDER_ID }}
           DIVA_BACKUP_DB_HOST: ${{ vars.DIVA_BACKUP_DB_HOST }}
           DIVA_BACKUP_AGE_RECIPIENT: ${{ vars.DIVA_BACKUP_AGE_RECIPIENT }}
           DIVA_BACKUP_GOOGLE_CLIENT_ID: ${{ secrets.DIVA_BACKUP_GOOGLE_CLIENT_ID }}
