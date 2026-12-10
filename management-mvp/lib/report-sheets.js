@@ -35,7 +35,7 @@ function formulas(row,end){return [
 ]}
 function indexed(sheet){
  const rows=new Map();
- for(const g of sheet.data||[]){check((g.startColumn||0)===0,'GRID_OFFSET');for(const [i,r] of (g.rowData||[]).entries())rows.set((g.startRow||0)+i,r.values||[])}
+ for(const g of sheet.data||[]){check((g.startColumn||0)===0,'GRID_OFFSET');for(const [i,r] of (g.rowData||[]).entries())rows.set((g.startRow||0)+i,r?.values||[])}
  return rows;
 }
 function verifyHeader(s,sheet){
