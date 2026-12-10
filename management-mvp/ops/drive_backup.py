@@ -4,7 +4,7 @@ import datetime as dt, hashlib, json, os, pathlib, re, subprocess, tempfile
 import urllib.request, urllib.parse, urllib.error
 from zoneinfo import ZoneInfo
 
-FOLDER = "1_2q9cVsKDjcX4mkir419aMJRoBXH3li8"
+FOLDER = os.environ.get("DIVA_BACKUP_DRIVE_FOLDER_ID", "")
 ACCOUNT = "elixir.giftinglives@gmail.com"
 DRIVE = "https://www.googleapis.com/drive/v3/"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
@@ -183,6 +183,7 @@ def upload(auth, archive, name):
     return verify_remote(auth,meta["id"],sha,size)
 
 def main():
+    require(re.fullmatch(r"[A-Za-z0-9_-]{15,128}", FOLDER), "BACKUP_FOLDER_CONFIG")
     auth=token(); quota=check_destination(auth)
     date=dt.datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
     name="diva-erp-"+date+".pgdump.age"
