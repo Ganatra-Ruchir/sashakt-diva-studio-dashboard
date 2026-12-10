@@ -1,0 +1,35 @@
+name: Diva encrypted daily database backup
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: diva-drive-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    # Explicit opt-in, protected production environment and default branch required.
+    if: github.ref == 'refs/heads/main' && vars.DIVA_DRIVE_BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: diva-backup-production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install archive tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          docker pull postgres:18
+      - name: Encrypted private Drive backup
+        env:
+          DIVA_BACKUP_DATABASE_URL: ${{ secrets.DIVA_BACKUP_DATABASE_URL }}
+          DIVA_BACKUP_DB_HOST: ${{ vars.DIVA_BACKUP_DB_HOST }}
+          DIVA_BACKUP_AGE_RECIPIENT: ${{ vars.DIVA_BACKUP_AGE_RECIPIENT }}
+          DIVA_BACKUP_GOOGLE_CLIENT_ID: ${{ secrets.DIVA_BACKUP_GOOGLE_CLIENT_ID }}
+          DIVA_BACKUP_GOOGLE_CLIENT_SECRET: ${{ secrets.DIVA_BACKUP_GOOGLE_CLIENT_SECRET }}
+          DIVA_BACKUP_GOOGLE_REFRESH_TOKEN: ${{ secrets.DIVA_BACKUP_GOOGLE_REFRESH_TOKEN }}
+        run: python3 management-mvp/ops/drive_backup.py
