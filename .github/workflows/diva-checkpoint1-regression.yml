@@ -45,3 +45,6 @@ jobs:
 
       - name: Checkpoint 2 reporting regression
         run: node .qa/checkpoint2-report-tests.cjs
+
+      - name: System Health frontend syntax and guards
+        run: node .qa/checkpoint3-ui.cjs
