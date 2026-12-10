@@ -1,0 +1,35 @@
+-- Synthetic CI fixtures only. No actual people, records, account secrets or production access.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE studios(id bigserial PRIMARY KEY,name text UNIQUE NOT NULL,active boolean DEFAULT true NOT NULL);
+CREATE TABLE app_users(id bigserial PRIMARY KEY,username text UNIQUE NOT NULL,password_hash text NOT NULL,role text NOT NULL,studio_id bigint REFERENCES studios,beneficiary_id bigint,active boolean NOT NULL DEFAULT true,must_change_password boolean NOT NULL DEFAULT false,display_name text,profile_photo text);
+CREATE TABLE sessions(token_hash text PRIMARY KEY,user_id bigint REFERENCES app_users,expires_at timestamptz NOT NULL);
+CREATE TABLE login_attempts(username text PRIMARY KEY,attempts integer NOT NULL,window_start timestamptz DEFAULT now() NOT NULL);
+CREATE TABLE beneficiaries(id bigserial PRIMARY KEY,studio_id bigint REFERENCES studios,code text NOT NULL,name text NOT NULL,batch text,partner text,category text NOT NULL,active boolean NOT NULL DEFAULT true,UNIQUE(id,studio_id));
+CREATE TABLE vendors(id bigserial PRIMARY KEY,name text UNIQUE NOT NULL,active boolean DEFAULT true NOT NULL,last_used_at timestamptz DEFAULT now());
+CREATE TABLE products(LIKE vendors INCLUDING ALL);
+-- Separate identity sequence, so vendor inserts do not affect product identifiers.
+ALTER TABLE products ALTER COLUMN id DROP DEFAULT;
+CREATE SEQUENCE fixture_product_seq OWNED BY products.id;
+ALTER TABLE products ALTER COLUMN id SET DEFAULT nextval('fixture_product_seq');
+CREATE TABLE diva_form_settings(form_key text PRIMARY KEY,config jsonb NOT NULL);
+CREATE TABLE attendance(beneficiary_id bigint NOT NULL,studio_id bigint NOT NULL,work_date date NOT NULL,status text NOT NULL CHECK(status IN ('present','absent','half_day','leave','home_based')),marked_by bigint REFERENCES app_users,marked_at timestamptz DEFAULT now(),PRIMARY KEY(beneficiary_id,studio_id,work_date),FOREIGN KEY(beneficiary_id,studio_id) REFERENCES beneficiaries(id,studio_id));
+CREATE TABLE production(id bigserial PRIMARY KEY,studio_id bigint REFERENCES studios,work_date date NOT NULL,vendor_id bigint REFERENCES vendors,product_id bigint REFERENCES products,pieces_provided int NOT NULL,pieces_completed int NOT NULL,vendor_rate numeric NOT NULL,created_by bigint REFERENCES app_users,extra_fields jsonb NOT NULL DEFAULT '{}',UNIQUE(id,studio_id));
+CREATE TABLE studio_work_orders(id bigserial PRIMARY KEY,studio_id bigint REFERENCES studios,received_date date NOT NULL,vendor_id bigint REFERENCES vendors,product_id bigint REFERENCES products,pieces_received int NOT NULL CHECK(pieces_received>0),vendor_rate numeric NOT NULL CHECK(vendor_rate>=0),created_by bigint REFERENCES app_users,extra_fields jsonb NOT NULL DEFAULT '{}',created_at timestamptz NOT NULL DEFAULT now(),order_reference text,UNIQUE(id,studio_id),UNIQUE(studio_id,order_reference));
+CREATE TABLE studio_work_assignments(id bigserial PRIMARY KEY,order_id bigint NOT NULL,studio_id bigint NOT NULL,beneficiary_id bigint NOT NULL,pieces int NOT NULL CHECK(pieces>0),rate numeric NOT NULL CHECK(rate>=0),batch_at_assignment text,category_at_assignment text,partner_at_assignment text,completed_date date,completed_by bigint REFERENCES app_users,production_id bigint UNIQUE REFERENCES production,UNIQUE(order_id,beneficiary_id),FOREIGN KEY(order_id,studio_id) REFERENCES studio_work_orders(id,studio_id),FOREIGN KEY(beneficiary_id,studio_id) REFERENCES beneficiaries(id,studio_id),CHECK((completed_date IS NULL)=(production_id IS NULL)));
+CREATE TABLE studio_work_progress(id bigserial PRIMARY KEY,assignment_id bigint REFERENCES studio_work_assignments,work_date date NOT NULL,accepted int NOT NULL CHECK(accepted>=0),rejected int NOT NULL CHECK(rejected>=0),production_id bigint UNIQUE NOT NULL REFERENCES production,recorded_by bigint REFERENCES app_users,request_key text UNIQUE NOT NULL,created_at timestamptz DEFAULT now(),CHECK(accepted+rejected>0));
+CREATE TABLE allocations(id bigserial PRIMARY KEY,production_id bigint NOT NULL,studio_id bigint NOT NULL,beneficiary_id bigint NOT NULL,pieces int NOT NULL CHECK(pieces>=0),rate numeric NOT NULL CHECK(rate>=0),income numeric GENERATED ALWAYS AS (pieces*rate) STORED,batch_at_work text,category_at_work text,partner_at_work text,UNIQUE(production_id,beneficiary_id),FOREIGN KEY(production_id,studio_id) REFERENCES production(id,studio_id),FOREIGN KEY(beneficiary_id,studio_id) REFERENCES beneficiaries(id,studio_id));
+CREATE TABLE audit_log(id bigserial PRIMARY KEY,actor_id bigint REFERENCES app_users,action text NOT NULL,entity text NOT NULL,entity_id text NOT NULL,old_value jsonb,new_value jsonb,created_at timestamptz DEFAULT now());
+CREATE TABLE income_reviews(beneficiary_id bigint,studio_id bigint,work_date date,PRIMARY KEY(beneficiary_id,studio_id,work_date));
+CREATE TABLE legacy_income_detail(id bigserial PRIMARY KEY,source_batch text,source_file text);
+CREATE TABLE self_income(id bigserial PRIMARY KEY);
+CREATE TABLE payments(id bigserial PRIMARY KEY);
+CREATE TABLE expenses(id bigserial PRIMARY KEY);
+CREATE TABLE studio_activities(id bigserial PRIMARY KEY);
+CREATE TABLE legacy_income_reconciliation(id bigserial PRIMARY KEY);
+CREATE TABLE diva_tracker_daily(id bigserial PRIMARY KEY);
+CREATE TABLE diva_tracker_monthly(id bigserial PRIMARY KEY);
+INSERT INTO studios(name) VALUES('Fixture A'),('Fixture B');
+INSERT INTO beneficiaries(studio_id,code,name,batch,partner,category) VALUES(1,'FIX-1','Fixture person one','B1','Fixture partner','regular'),(2,'FIX-2','Fixture person two','B2','Fixture partner','regular');
+INSERT INTO vendors(name) VALUES('Fixture vendor');
+INSERT INTO products(name) VALUES('Fixture product');
+INSERT INTO app_users(username,password_hash,role,studio_id,display_name) VALUES('fixture_manager',crypt('fixture-only-password-42',gen_salt('bf',4)),'manager',1,'Fixture manager'),('fixture_owner',crypt('fixture-only-password-42',gen_salt('bf',4)),'owner',NULL,'Fixture owner');
