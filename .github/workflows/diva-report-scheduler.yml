@@ -1,0 +1,37 @@
+name: Diva independent hourly reporting
+on:
+  schedule:
+    - cron: '45 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: diva-report-production
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main' && vars.DIVA_REPORT_SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call authenticated production reporting endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, urllib.request, urllib.parse, json
+          endpoint='https://diva-studio-management.vercel.app/api/report-sync'
+          token_url=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience='+urllib.parse.quote(endpoint,safe='')
+          req=urllib.request.Request(token_url,headers={'Authorization':'Bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          with urllib.request.urlopen(req,timeout=10) as r:
+              token=json.load(r)['value']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          with opener.open(urllib.request.Request(endpoint,method='POST',headers={'Authorization':'Bearer '+token}),timeout=300) as r:
+              v=json.load(r)
+              if v.get('status') not in ('verified','unchanged','recovered','busy'):
+                  raise SystemExit('Reporting worker did not verify')
+              print('REPORT_WORKER_STATUS',v['status'])
+          PY
