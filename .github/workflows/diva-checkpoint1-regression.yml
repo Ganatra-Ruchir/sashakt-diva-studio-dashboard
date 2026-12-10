@@ -1,0 +1,26 @@
+name: Diva checkpoint 1 regression
+on:
+  push:
+    branches: [diva-checkpoint1-20261210]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: management-mvp
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Runtime
+        run: node --version && npm --version
+      - name: Locked dependency install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Full application regression
+        run: npm test
+      - name: Syntax checks
+        run: for f in api/*.js lib/*.js; do node --check "$f"; done
