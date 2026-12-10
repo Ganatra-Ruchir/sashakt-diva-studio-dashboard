@@ -69,10 +69,9 @@ async function snapshot(client){
   const gap=(await client.query('SELECT count(*)::int n FROM diva_reliability.assignment_reconciliation')).rows[0].n;
   check(gap===0,'LEDGER_RECONCILIATION');
   for(const spec of specs){
-   // Cast date columns to text to avoid host-timezone conversion by node-postgres.
-   const q='SELECT '+spec.columns.map(k=>['month_start','latest_attendance_date'].includes(k)?k+'::text AS '+k:k).join(',')+' FROM ('+spec.sql+') report_rows';
-   // The subquery already orders rows; explicit outer order is retained by PostgreSQL's sort plan.
-   const res=await client.query(q);result[spec.id]=normalize(spec,res);
+   // Parse PostgreSQL DATE as its original text; retain the specified SQL ORDER BY.
+   const {types}=require('pg');
+   const res=await client.query({text:spec.sql,types:{getTypeParser:(oid,format)=>oid===1082&&(!format||format==='text')?(v=>v):types.getTypeParser(oid,format)}});result[spec.id]=normalize(spec,res);
   }
   reconcile(result);await client.query('COMMIT');return {stamp:clock,data:result};
  }catch(e){await client.query('ROLLBACK').catch(()=>{});throw e}
