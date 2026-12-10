@@ -9,6 +9,20 @@ jobs:
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: diva_fixture
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: diva_checkpoint1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U diva_fixture -d diva_checkpoint1"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     defaults:
       run:
         working-directory: management-mvp
@@ -24,3 +38,7 @@ jobs:
         run: npm test
       - name: Syntax checks
         run: for f in api/*.js lib/*.js; do node --check "$f"; done
+      - name: Synthetic database and real HTTP integration
+        env:
+          CHECKPOINT1_TEST_DB: postgresql://diva_fixture:fixture-only@127.0.0.1:5432/diva_checkpoint1
+        run: node .qa/checkpoint1-database-http.cjs
