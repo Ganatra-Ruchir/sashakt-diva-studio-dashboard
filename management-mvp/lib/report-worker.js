@@ -73,7 +73,7 @@ async function run(db,deps={...data,...google,...mail}){
 }
 async function runConfigured(){
  data.check(process.env.DIVA_REPORT_ENABLED==='true'&&process.env.VERCEL_ENV==='production','REPORT_DISABLED');
- const uri=verifiedConnectionString(process.env.DIVA_REPORT_DATABASE_URL||'');
+ const uri=verifiedConnectionString(process.env.DIVA_REPORT_DATABASE_URL||process.env.DATABASE_URL_UNPOOLED||'');
  data.check(!new URL(uri).hostname.includes('-pooler'),'DIRECT_DATABASE_REQUIRED');
  const db=new Client({connectionString:uri,connectionTimeoutMillis:5000,statement_timeout:30000});
  await db.connect();
