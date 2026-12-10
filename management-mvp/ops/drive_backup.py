@@ -43,10 +43,23 @@ def dump(uri, destination, fixture=False):
         require(uri == "postgresql://diva_fixture:fixture-only@127.0.0.1:5432/diva_checkpoint1", "FIXTURE_SOURCE")
     else:
         validate_source(uri, os.environ["DIVA_BACKUP_DB_HOST"])
-    env = {**os.environ, "PGDATABASE": uri}
+    u = urllib.parse.urlsplit(uri)
+    pg = {
+        "PGHOST":u.hostname, "PGPORT":str(u.port or 5432),
+        "PGDATABASE":urllib.parse.unquote(u.path.lstrip("/")),
+        "PGUSER":urllib.parse.unquote(u.username or ""),
+        "PGPASSWORD":urllib.parse.unquote(u.password or ""),
+        "PGSSLMODE":"disable" if fixture else "verify-full",
+        "PGCONNECT_TIMEOUT":"10",
+    }
+    if not fixture:
+        pg["PGSSLROOTCERT"]="system"
+        pg["PGCHANNELBINDING"]="require"
+    require(all(pg.values()), "BACKUP_CONNECTION")
+    env = {**os.environ, **pg}
     # Credentials travel through the process environment, never through arguments or output.
     with open(destination, "wb") as f:
-        execute(["docker", "run", "--rm", "--network", "host", "-e", "PGDATABASE", IMAGE,
+        execute(["docker", "run", "--rm", "--network", "host", *[arg for k in pg for arg in ("-e",k)], IMAGE,
                  "pg_dump", "--format=custom", "--compress=6", "--no-owner", "--no-acl",
                  "--exclude-table-data=public.sessions", "--exclude-table-data=public.login_attempts",
                  "--lock-wait-timeout=15s"], env=env, stdout=f)
