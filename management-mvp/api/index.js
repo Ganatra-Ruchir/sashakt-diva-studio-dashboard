@@ -20,7 +20,7 @@ const cookie=t=>'diva_session='+t+'; Path=/; HttpOnly; Secure; SameSite=Strict; 
 async function run(client,u,a,b){
 const q=(s,p=[])=>client.query(s,p);
 const scoped=admin(u)?null:u.studio_id;
-if(u.role==='manager'&&!['data','operational_dashboard','admin_dashboard','manager_tasks','assign_work','complete_work','attendance','attendance_day','daily_activity','daily_activity_list','manager_history','update_profile','manager_dashboard'].includes(a))fail(403,'This action belongs to an administrator');
+if(u.role==='manager'&&!['data','operational_dashboard','admin_dashboard','manager_tasks','assign_work','complete_work','attendance','attendance_day','daily_activity','daily_activity_list','save_daily_remark','manager_history','update_profile','manager_dashboard'].includes(a))fail(403,'This action belongs to an administrator');
 b.demo=false;
 const studio=()=>admin(u)?id(b.studio_id):id(u.studio_id);
 const own=async(bid,sid)=>{const r=await q('SELECT id FROM beneficiaries WHERE id=$1 AND studio_id=$2 AND active AND code NOT LIKE \'DEMO-%\'',[id(bid),sid]);check(r.rowCount===1)};
@@ -90,7 +90,52 @@ if(a==='owner_studio'){check(admin(u));const name=txt(b.name);await q('INSERT IN
 else if(a==='owner_manager'){check(admin(u));const sid=id(b.studio_id),uid=id(b.id);const exists=await q('SELECT id FROM studios WHERE id=$1 AND active',[sid]);check(exists.rowCount===1);const old=await q("SELECT id,studio_id,username,display_name,active FROM app_users WHERE id=$1 AND role='manager' FOR UPDATE",[uid]);check(old.rowCount===1);const active=b.active==='true';await q("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4 WHERE id=$5 AND role='manager'",[txt(b.username,100).toLowerCase(),txt(b.display_name),sid,active,uid]);await q('DELETE FROM sessions WHERE user_id=$1',[uid]);}
 else if(a==='owner_form'){check(u.role==='owner');check(['production','self_income'].includes(b.form_key));const config={instruction:String(b.instruction||'').trim().slice(0,500),custom_label:String(b.custom_label||'').trim().slice(0,100),custom_required:b.custom_required==='true',show_outside_income:b.show_outside_income!=='false'};if(!config.custom_label)config.custom_required=false;await q('INSERT INTO diva_form_settings(form_key,config,updated_by) VALUES($1,$2::jsonb,$3) ON CONFLICT(form_key) DO UPDATE SET config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[b.form_key,JSON.stringify(config),u.id]);}
 else if(a==='daily_activity'){check(admin(u)||u.role==='manager');const sid=studio(),d=managerDay(b.work_date,u.role),title=txt(b.title,150),notes=String(b.notes??'').trim();if(notes.length>2000)fail(400,'Notes are too long');check((await q('SELECT 1 FROM studios WHERE id=$1 AND active',[sid])).rowCount===1);await q("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",['activity:'+sid+':'+d+':'+title.toLowerCase()]);const old=await q("SELECT id FROM studio_activities WHERE studio_id=$1 AND activity_date=$2 AND lower(btrim(title))=lower($3) AND coalesce(notes,'')=$4",[sid,d,title,notes]);if(old.rowCount)return {ok:true,replayed:true};const r=await q('INSERT INTO studio_activities(studio_id,activity_date,title,notes) VALUES($1,$2,$3,$4) RETURNING id',[sid,d,title,notes]);await q('INSERT INTO audit_log(actor_id,action,entity,entity_id,new_value) VALUES($1,$2,$3,$4,$5::jsonb)',[u.id,a,'studio_activities',r.rows[0].id,JSON.stringify({date:d})]);return {ok:true};}
-else if(a==='daily_activity_list'){check(admin(u)||u.role==='manager');const sid=studio(),d=managerDay(b.work_date,u.role);return {entries:(await q('SELECT id,activity_date::text,title,notes FROM studio_activities WHERE studio_id=$1 AND activity_date=$2 ORDER BY id',[sid,d])).rows};}
+else if(a==='save_daily_remark'){
+  check(u.role==='manager');
+  const sid=studio(), day=managerDay(b.work_date,u.role), bid=id(b.beneficiary_id);
+  if(typeof b.remark!=='string'||b.remark.length>1000||!Number.isSafeInteger(b.revision)||b.revision<0)
+    fail(400,'Enter a valid remark up to 1000 characters.');
+  const remark=b.remark.trim();
+  const person=await q(`SELECT b.id FROM beneficiaries b JOIN studios s ON s.id=b.studio_id
+    WHERE b.studio_id=$1 AND b.id=$2 AND s.active AND b.code NOT LIKE 'DEMO-%'
+    AND (b.active OR EXISTS(SELECT 1 FROM diva_production_fact WHERE studio_id=$1 AND beneficiary_id=$2 AND work_date=$3 AND accepted>0)
+      OR EXISTS(SELECT 1 FROM studio_daily_remarks WHERE studio_id=$1 AND beneficiary_id=$2 AND work_date=$3))
+    FOR SHARE OF b,s`,[sid,bid,day]);
+  check(person.rowCount===1);
+  const result=await q(`INSERT INTO studio_daily_remarks(studio_id,work_date,beneficiary_id,remark,updated_by)
+VALUES ($1,$2,$3,$4,$5)
+ON CONFLICT(studio_id,work_date,beneficiary_id) DO UPDATE
+SET remark=excluded.remark,updated_by=excluded.updated_by,updated_at=now(),
+    revision=studio_daily_remarks.revision+1
+WHERE studio_daily_remarks.revision=$6
+RETURNING revision`,[sid,day,bid,remark,u.id,b.revision]);
+  if(result.rowCount)return result.rows[0];
+  const current=await q('SELECT revision,remark FROM studio_daily_remarks WHERE studio_id=$1 AND work_date=$2 AND beneficiary_id=$3',[sid,day,bid]);
+  if(current.rows[0]?.remark===remark)return {revision:current.rows[0].revision};
+  fail(409,'Someone changed this remark. Reopen Daily Activity to see the latest version.');
+}
+else if(a==='daily_activity_list'){
+  check(admin(u)||u.role==='manager');
+  const sid=studio(),day=managerDay(b.work_date,u.role);
+  const entries=await q('SELECT id,activity_date::text,title,notes FROM studio_activities WHERE studio_id=$1 AND activity_date=$2 ORDER BY id',[sid,day]);
+  const people=await q(`WITH completed AS (
+  SELECT beneficiary_id, sum(accepted) AS pieces
+  FROM diva_production_fact
+  WHERE studio_id=$1 AND work_date=$2 AND NOT is_demo
+  GROUP BY beneficiary_id
+)
+SELECT b.id::text AS beneficiary_id,b.name,b.code,b.batch,
+       coalesce(c.pieces,0)::text AS pieces,coalesce(r.remark,'') AS remark,
+       coalesce(r.revision,0) AS revision
+FROM beneficiaries b
+JOIN studios s ON s.id=b.studio_id AND s.active
+LEFT JOIN completed c ON c.beneficiary_id=b.id
+LEFT JOIN studio_daily_remarks r ON r.studio_id=b.studio_id AND r.beneficiary_id=b.id AND r.work_date=$2
+WHERE b.studio_id=$1 AND b.code NOT LIKE 'DEMO-%'
+  AND (b.active OR c.pieces>0 OR r.remark<>'')
+ORDER BY coalesce(c.pieces,0) DESC,b.name,b.id`,[sid,day]);
+  return {entries:entries.rows,people:people.rows};
+}
 else if(a==='attendance_day'){check(admin(u)||u.role==='manager');const sid=studio(),d=(u.role==='manager'?managerDay(b.work_date,u.role):attendanceToday(b.work_date));return {entries:(await q('SELECT beneficiary_id,status FROM attendance WHERE studio_id=$1 AND work_date=$2',[sid,d])).rows};}
 else if(a==='income_day'){check(u.role==='beneficiary');const d=pastDay(b.work_date);return {entry:(await q('SELECT income,outside_income FROM self_income WHERE beneficiary_id=$1 AND studio_id=$2 AND work_date=$3',[u.beneficiary_id,u.studio_id,d])).rows[0]||null};}
 else if(a==='attendance_correction'){check(admin(u));const sid=studio(),d=pastDay(b.work_date),bid=id(b.beneficiary_id),reason=txt(b.reason,1000);if(!['present','absent','half_day','leave','home_based'].includes(b.status))fail(400,'Invalid attendance status');const old=await q('SELECT status,marked_by,marked_at FROM attendance WHERE beneficiary_id=$1 AND studio_id=$2 AND work_date=$3 FOR UPDATE',[bid,sid,d]);if(!old.rowCount)fail(404,'No saved attendance for this date');if(old.rows[0].status===b.status)fail(400,'Attendance is already marked with this status');await q('UPDATE attendance SET status=$1,marked_by=$2,marked_at=now() WHERE beneficiary_id=$3 AND studio_id=$4 AND work_date=$5',[b.status,u.id,bid,sid,d]);await q('INSERT INTO audit_log(actor_id,action,entity,entity_id,old_value,new_value) VALUES($1,$2,$3,$4,$5::jsonb,$6::jsonb)',[u.id,'attendance_correction','attendance',sid+':'+bid+':'+d,JSON.stringify(old.rows[0]),JSON.stringify({status:b.status,reason})]);return {ok:true};}
