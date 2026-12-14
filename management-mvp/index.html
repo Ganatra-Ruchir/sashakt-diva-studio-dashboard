@@ -171,7 +171,7 @@ main:has(#impactFrame) #root{flex:1;min-height:0}
   grid-template-rows:minmax(0,1fr);
   align-items:stretch;
 }
-#root .layout .workspace:has(#impactFrame){
+#root :is(.admin-layout,.owner-layout) > .workspace{
   margin:0;
   max-width:none;
   min-height:0;
@@ -181,10 +181,20 @@ body:has(#impactFrame)>footer{padding:6px 12px}
 body:has(#impactFrame)>footer :is(br,span){display:none}
 body:has(#impactFrame)>footer a:first-of-type{margin-left:12px}
 @media(min-width:761px){
-  #root :is(.admin-layout,.owner-layout):has(#impactFrame){
+  #root :is(.admin-layout,.owner-layout){
     grid-template-columns:clamp(168px,13vw,210px) minmax(0,1fr);
     gap:clamp(16px,1.2vw,24px);
   }
+  #root :is(.admin-layout,.owner-layout) .workspace .compact-filters.admin-live-filters{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important;
+  }
+  #root .admin-layout #adminOrders .card:has(> .order-card){
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,490px),1fr));
+    gap:0 24px;
+  }
+  #root .admin-layout #adminOrders .card > :not(.order-card){grid-column:1/-1}
+  #root .admin-layout #adminOrders .order-card{min-width:0;overflow-wrap:anywhere}
   #root .layout:has(#impactFrame) .sidebar{
     position:static;
     align-self:start;
