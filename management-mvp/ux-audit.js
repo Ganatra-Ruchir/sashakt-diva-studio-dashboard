@@ -104,37 +104,14 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const set=(n,t)=>{if(n&&n.textContent!==t)n.textContent=t};
 const done=new WeakSet();
 const permitted=()=>typeof user!=='undefined'&&user&&!user.must_change_password&&typeof page!=='undefined';
-function go(p){if(!permitted())return;page=p;render()}
-function link(text,p){const b=el('button',text,'secondary dd-link');b.type='button';b.onclick=()=>go(p);return b}
+
+
 function notice(text,button){const n=el('div',undefined,'dd-notice');n.append(el('p',text));if(button)n.append(button);return n}
-function account(){
- const create=host.querySelector('form[data-action="create_user"]');if(!create||done.has(create))return;
- const role=create.querySelector('[name=role]'),manager=Array.from(role?.options||[]).find(o=>o.value==='manager');if(!manager)return;
- done.add(create);
- const accountRows=Array.from(host.querySelectorAll('details.account-card'));
- const accounts=Array.isArray(data?.accounts)?data.accounts:[];
- // Only remove a confirmed manager account row by its stable account ID.
- const managerIds=new Set(accounts.filter(x=>x.role==='manager').map(x=>String(x.id)));
- const first=accountRows[0]?.parentElement||host.querySelector('.workspace');
- for(const row of accountRows){const id=row.querySelector('form[data-action="manage_account"] [name=id]')?.value;if(id&&managerIds.has(String(id)))row.remove()}
- if(first&&!first.querySelector('.dd-manager-link')){const b=link('Manage studio managers','Managers');b.classList.add('dd-manager-link');const n=notice('Manager registration, studio assignments, login IDs and password changes are managed in Manage Studios → Managers. This page is for beneficiary and admin login accounts.',b);const heading=first.querySelector('h2');if(heading)heading.after(n);else first.prepend(n)}
- const wasManager=role.value==='manager';manager.remove();if(wasManager){role.value='beneficiary';role.dispatchEvent(new Event('change'))}
- const heading=create.closest('.card')?.querySelector('h2');set(heading,user.role==='owner'?'Create beneficiary or admin login':'Create beneficiary login');
-}
 function studio(){
  const body=host.querySelector('#studioDetailContent'),head=body?.querySelector('.studio-roster-head'),manage=body?.querySelector('#studioManagePeople');if(!head||!manage||done.has(head))return;
  done.add(head);
  for(const row of body.querySelectorAll('details.studio-person'))row.remove();
  head.after(notice('Open the dedicated directory to view, search, add or edit these records. The current studio filter is carried over.'));
-}
-function catalog(){
- const out=host.querySelector('#catalogReport'),manage=host.querySelector('#ownerManageRoster'),roster=host.querySelector('#ownerRosterPanel');if(!out||!manage||!roster||done.has(manage))return;
- done.add(manage);const buttons=Array.from(host.querySelectorAll('[data-catalog-kind]'));
- for(const b of buttons){const names={beneficiaries:'Beneficiary income report',vendors:'Vendor performance',products:'Product performance'};const span=b.querySelector('span');if(names[b.dataset.catalogKind])set(span,names[b.dataset.catalogKind]);
- b.addEventListener('click',()=>{if(!roster.hidden)manage.click();out.hidden=false})}
- const sync=()=>{out.hidden=!roster.hidden;if(!roster.hidden){for(const b of buttons)b.setAttribute('aria-pressed','false')}};
- manage.addEventListener('click',sync);sync();
- const heading=out.closest('.card')?.querySelector('h2');set(heading,'Income and catalogue reports');
 }
 function overview(){
  const out=host.querySelector('#adminMetrics');if(!out)return;
@@ -151,9 +128,9 @@ function storage(){
 }
 function run(){
  if(!permitted())return;const admin=['admin','owner'].includes(user.role);
- if(admin&&page==='Accounts')account();
+ 
  if(admin&&page==='Studios')studio();
- if(user.role==='owner'&&page==='Master data')catalog();
+ 
  if(user.role==='manager'&&page==='Dashboard')overview();
  if(page==='Storage')storage();
 }
