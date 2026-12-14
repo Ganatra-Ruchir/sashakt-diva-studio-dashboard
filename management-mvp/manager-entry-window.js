@@ -19,12 +19,92 @@ function activities(workspace){
  const form=E('form');form.className='manager-activity-form';
  const ad=dateField('managerActivityDay',ist()),title=E('input'),notes=E('textarea'),submit=E('button','Save activity'),status=E('p'),list=E('div'),heading=E('h2','Saved activities');
  title.id='managerActivityTitle';title.placeholder='Leave blank for a general remark';title.maxLength=150;notes.id='managerActivityNotes';notes.maxLength=2000;submit.type='submit';status.setAttribute('role','status');list.setAttribute('aria-live','polite');
- for(const [label,x] of [['Activity date',ad],['Activity name',title],['Remarks (optional)',notes]])form.append(labelFor(label,x.id),x);
- form.append(submit,status);mount.append(form,heading,list);
+ for(const [label,x] of [['Activity name',title],['Remarks (optional)',notes]])form.append(labelFor(label,x.id),x);
+ form.append(submit,status);const panel=E('section');
+ const dirty=new Set();
+ let selectedDay=ad.value;
+ mount.append(labelFor('Activity date',ad.id),ad,panel,E('h2','General activity'),form,heading,list);
+ const style=E('style');
+ style.textContent=`
+ #managerActivityScreen .daily-person{padding:12px 0;border-bottom:1px solid #ddd;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #managerActivityScreen .daily-person[hidden]{display:none}
+ #managerActivityScreen .daily-person strong{overflow-wrap:anywhere}
+ #managerActivityScreen .daily-person textarea{min-width:0;width:100%;min-height:44px;resize:vertical;box-sizing:border-box}
+ #managerActivityScreen .daily-person button{width:auto;margin:0}
+ #managerActivityScreen .daily-person small{grid-column:1/-1;overflow-wrap:anywhere}
+ `;
+ mount.append(style);
+ function renderPeople(people,day){
+   panel.replaceChildren(E('h2','Completed pieces & remarks'));
+   if(!people.length){panel.append(E('p','No beneficiaries for this date.'));return}
+   const search=E('input');
+   search.type='search';
+   search.placeholder='Search name, code or batch';
+   search.setAttribute('aria-label',search.placeholder);
+   const rows=E('div'),empty=E('p','No matching beneficiaries.');
+   empty.hidden=true;
+   panel.append(search,rows,empty);
+   for(const person of people){
+     const row=E('div'),input=E('textarea'),save=E('button','Save'),hint=E('small');
+     row.className='daily-person';
+     const label=[person.name,person.code,person.batch].filter(Boolean).join(' · ');
+     row.dataset.search=label.toLowerCase();
+     input.rows=1;
+     input.maxLength=1000;
+     input.value=person.remark;
+     input.placeholder='Add remark';
+     input.setAttribute('aria-label','Remark for '+label);
+     save.type='button';
+     save.disabled=true;
+     save.setAttribute('aria-label','Save remark for '+label);
+     hint.setAttribute('role','status');
+     hint.hidden=true;
+     row.append(E('strong',label),E('span',person.pieces+' pcs'),input,save,hint);
+     rows.append(row);
+     input.addEventListener('input',()=>{
+       const changed=input.value.trim()!==person.remark;
+       save.disabled=!changed;
+       hint.hidden=true;
+       if(changed)dirty.add(row);else dirty.delete(row);
+       if(changed)row.dataset.uxDirty='1';else delete row.dataset.uxDirty;
+     });
+     save.addEventListener('click',async()=>{
+       if(save.disabled||day!==ad.value||!manager()||!row.isConnected)return;
+       input.disabled=save.disabled=true;
+       hint.hidden=false;
+       hint.textContent='Saving…';
+       const remark=input.value.trim();
+       try{
+         const result=await api('save_daily_remark',{work_date:day,beneficiary_id:person.beneficiary_id,remark,revision:person.revision});
+         person.revision=result.revision;
+         person.remark=input.value=remark;
+         dirty.delete(row);
+         delete row.dataset.uxDirty;
+         hint.textContent=remark?'Saved':'Remark cleared';
+       }catch(error){
+         hint.textContent=error.message||'Unable to save. Try again.';
+         save.disabled=false;
+       }finally{input.disabled=false}
+     });
+   }
+   search.addEventListener('input',()=>{
+     const query=search.value.trim().toLowerCase();
+     let matches=0;
+     for(const row of rows.children){
+       row.hidden=!row.dataset.search.includes(query);
+       if(!row.hidden)matches++;
+     }
+     empty.hidden=matches>0;
+   });
+ }
  let seq=0;
- async function load(){const token=++seq,day=ad.value;list.textContent='Loading saved activities…';try{const r=await api('daily_activity_list',{work_date:day});if(!mount.isConnected||token!==seq)return;list.replaceChildren();const entries=Array.isArray(r.entries)?r.entries:[];if(!entries.length){list.textContent='No activities saved for this date.';return}for(const entry of entries){const item=E('article');item.append(E('strong',entry.title||'Activity'));if(entry.notes)item.append(E('p',entry.notes));list.append(item)}}catch(e){if(mount.isConnected&&token===seq)list.textContent='Unable to load saved activities. Change the date or return to try again.'}}
- ad.addEventListener('change',()=>{if(ad.checkValidity())load()});
- form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(!manager()||page!=='Activities'||submit.disabled||!form.reportValidity())return;if(!title.value.trim()&&!notes.value.trim()){title.setCustomValidity('Enter an activity name or a remark.');title.reportValidity();return}const payload={work_date:ad.value,title:title.value.trim()||'Remarks',notes:notes.value};submit.disabled=true;form.setAttribute('aria-busy','true');ad.disabled=true;title.disabled=true;notes.disabled=true;status.textContent='Saving…';try{const r=await api('daily_activity',payload);if(!mount.isConnected)return;status.textContent=r.replayed?'Already saved.':'Activity saved.';title.value='';notes.value='';delete form.dataset.uxDirty;await load()}catch(e){if(mount.isConnected)status.textContent=e.message||'Could not save. Try again.'}finally{form.removeAttribute('aria-busy');submit.disabled=false;ad.disabled=false;title.disabled=false;notes.disabled=false}});
+ async function load(reloadPeople=true){if(reloadPeople){submit.disabled=true;panel.textContent='Loading completed pieces…';}const token=++seq,day=ad.value;list.textContent='Loading saved activities…';try{const r=await api('daily_activity_list',{work_date:day});if(!mount.isConnected||token!==seq)return;if(reloadPeople){submit.disabled=false;renderPeople(r.people,day);}list.replaceChildren();const entries=Array.isArray(r.entries)?r.entries:[];if(!entries.length){list.textContent='No activities saved for this date.';return}for(const entry of entries){const item=E('article');item.append(E('strong',entry.title||'Activity'));if(entry.notes)item.append(E('p',entry.notes));list.append(item)}}catch(e){if(reloadPeople&&token===seq)submit.disabled=false;if(reloadPeople&&token===seq)panel.textContent='Could not load beneficiaries. Reopen Daily Activity to retry.';if(mount.isConnected&&token===seq)list.textContent='Unable to load saved activities. Change the date or return to try again.'}}
+ ad.addEventListener('change',()=>{if(!ad.checkValidity()){ad.value=selectedDay;return}
+   if(dirty.size&&!confirm('Discard unsaved beneficiary remarks and change date?')){ad.value=selectedDay;return}
+   dirty.clear();
+   selectedDay=ad.value;
+   load()});
+ form.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(!manager()||page!=='Activities'||submit.disabled||!ad.reportValidity()||!form.reportValidity())return;if(!title.value.trim()&&!notes.value.trim()){title.setCustomValidity('Enter an activity name or a remark.');title.reportValidity();return}const payload={work_date:ad.value,title:title.value.trim()||'Remarks',notes:notes.value};submit.disabled=true;form.setAttribute('aria-busy','true');ad.disabled=true;title.disabled=true;notes.disabled=true;status.textContent='Saving…';try{const r=await api('daily_activity',payload);if(!mount.isConnected)return;status.textContent=r.replayed?'Already saved.':'Activity saved.';title.value='';notes.value='';delete form.dataset.uxDirty;await load(false)}catch(e){if(mount.isConnected)status.textContent=e.message||'Could not save. Try again.'}finally{form.removeAttribute('aria-busy');submit.disabled=false;ad.disabled=false;title.disabled=false;notes.disabled=false}});
  form.addEventListener('input',()=>{title.setCustomValidity('');if(title.value.trim()||notes.value.trim())form.dataset.uxDirty='1';else delete form.dataset.uxDirty});title.addEventListener('input',()=>title.setCustomValidity(''));load();
 }
 function refresh(){if(!manager()){account=null;saved=ist();return}const id=String(user.id??user.username);if(id!==account){account=id;saved=ist()}const workspace=host.querySelector('.manager-layout .workspace');if(!workspace)return;if(page==='Tasks')work(workspace);if(page==='Activities')activities(workspace)}
