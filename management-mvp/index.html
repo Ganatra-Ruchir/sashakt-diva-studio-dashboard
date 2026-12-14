@@ -188,13 +188,6 @@ body:has(#impactFrame)>footer a:first-of-type{margin-left:12px}
   #root :is(.admin-layout,.owner-layout) .workspace .compact-filters.admin-live-filters{
     grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important;
   }
-  #root .admin-layout #adminOrders .card:has(> .order-card){
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,490px),1fr));
-    gap:0 24px;
-  }
-  #root .admin-layout #adminOrders .card > :not(.order-card){grid-column:1/-1}
-  #root .admin-layout #adminOrders .order-card{min-width:0;overflow-wrap:anywhere}
   #root .layout:has(#impactFrame) .sidebar{
     position:static;
     align-self:start;
@@ -210,6 +203,48 @@ body:has(#impactFrame)>footer a:first-of-type{margin-left:12px}
     padding:4px 6px calc(72px + env(safe-area-inset-bottom,0px));
   }
   body:has(#impactFrame)>footer a{font-size:11px;margin:0 6px}
+}
+#root .admin-layout .order-list{margin-top:18px;border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:hidden}
+#root .admin-layout .order-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,18%) minmax(210px,21%);gap:12px;padding:16px 18px 0}
+#root .admin-layout .order-tools :is(input,select,button){margin:0!important;min-width:0}
+#orderCount{font-size:13px;color:var(--muted);margin:10px 18px 14px}
+#orderResults{container-type:inline-size;min-width:0}
+#root #orderResults table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#root #orderResults :is(td,th){padding:16px 12px;text-align:right;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;border:0;border-bottom:1px solid var(--line);line-height:1.4}
+#root #orderResults th{font-size:13px;padding-block:12px}
+#root #orderResults :is(td,th):first-child{width:25%;padding-left:18px;text-align:left}
+#root #orderResults :is(td,th):nth-child(2){width:15%;text-align:left}
+#root #orderResults :is(td,th):last-child{width:16%;text-align:left;padding-left:22px}
+#root #orderResults tbody tr:last-child td{border-bottom:0}
+#root #orderResults tbody tr:hover{background:var(--ivory)}
+#orderResults small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+#orderResults .order-progress span{display:block;font-size:12px;font-weight:600}
+#orderResults .finished{color:#22684b}
+#orderResults progress{display:block;width:100%;max-width:110px;height:5px;border:0;margin-top:7px;accent-color:var(--red);border-radius:4px;overflow:hidden}
+#orderResults progress::-webkit-progress-bar{background:#e5dfda}
+#orderResults progress::-webkit-progress-value{background:var(--red)}
+#orderResults .finished + progress::-webkit-progress-value{background:#22684b}
+@container (min-width:901px) and (max-width:1120px){
+ #root #orderResults :is(td,th){padding-inline:6px;font-size:12px}
+}
+@container (max-width:900px){
+ #root #orderResults :is(table,tbody){display:block}
+ #root #orderResults thead{display:none}
+ #root #orderResults tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;border-top:1px solid var(--line);padding:16px}
+ #root #orderResults tbody tr td:nth-child(n){display:block;width:auto;padding:0!important;text-align:left;border:0;font-size:14px}
+ #orderResults td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+ #orderResults .order-product{grid-column:1/3}
+ #orderResults .order-progress{grid-column:4;grid-row:1}
+}
+@container (max-width:470px){
+ #root #orderResults tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #orderResults .order-product{grid-column:1/-1}
+ #orderResults .order-progress{grid-column:2;grid-row:2}
+}
+@media(max-width:760px){
+ #root .admin-layout .order-tools{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 0;gap:8px}
+ #root .admin-layout .order-tools input{grid-column:1/-1}
+ #orderCount{margin-inline:12px}
 }
 </style></head><body><header><div><strong>DIVA ERP</strong><small>Project Sashakt · Livelihood management</small></div><button id="logout" hidden>Sign out</button></header><main><section class="card public-app-info" aria-labelledby="public-app-title" style="max-width:760px;margin:12px auto 18px;text-align:left"><h1 id="public-app-title">Diva ERP</h1><p>Elixir Foundation's studio management and reporting application for authorized personnel. Staff record attendance, allocate work, track completed work and income, and maintain operational reports for Diva Studio and Salon.</p><p>Google Sheets supports designated reporting workbooks, Gmail supports approved daily report delivery and sent-message verification, and Google Drive supports planned private encrypted backups. These direct integrations are pending production authorization and testing.</p><p>Diva ERP is not an image-generation service and does not use Google APIs for AI-generated non-consensual intimate imagery, advertising or generalized AI training.</p><p><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></p><small>Application information is public. Operational records require authorized sign-in.</small></section><div id="message" role="status" aria-live="polite" aria-atomic="true"></div><div id="root"></div></main><footer>Elixir Foundation · Project Sashakt<br><span>Diva ERP supports authorized attendance, work allocation, income reporting and studio administration.</span><br><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></footer><script>
 const root=document.querySelector('#root'),msg=document.querySelector('#message'),logout=document.querySelector('#logout');
@@ -421,7 +456,77 @@ function bindOwnerCatalog(){
  root.querySelectorAll('[data-catalog-kind]').forEach(b=>b.onclick=()=>open(b.dataset.catalogKind));
 }
 
-function bindAdminOrders(){const month=root.querySelector('#ordersMonth'),studio=root.querySelector('#ordersStudio'),state=root.querySelector('#ordersState'),out=root.querySelector('#adminOrders');bindCompactMonth('ordersMonth');let seq=0,all=[];const show=()=>{const rows=all.filter(x=>state.value==='all'||x.status===state.value);out.innerHTML=liveKpis([['Orders received',all.length],['Completed',all.filter(x=>x.status==='completed').length],['In progress',all.filter(x=>x.status==='open').length],['Received pieces',liveSum(all,'received_pieces')],['Accepted pieces',liveSum(all,'accepted')],['Remaining pieces',liveSum(all,'remaining')]])+card('Orders',rows.length?rows.map(x=>'<article class="order-card"><div class="order-head"><strong>'+esc(x.product)+' · '+esc(x.vendor)+'</strong><span class="statuschip">'+(x.status==='completed'?'Completed':'In progress')+'</span></div><p class="help">'+esc(x.studio)+' · Received '+esc(x.received)+(x.closed_date&&x.status==='completed'?' · Closed '+esc(x.closed_date):'')+'</p><div class="charttrack"><div class="chartfill" style="width:'+Math.min(100,100*(Number(x.accepted)+Number(x.rejected))/Math.max(1,Number(x.received_pieces)))+'%"></div></div><div class="order-counts"><span>Received <strong>'+esc(x.received_pieces)+'</strong></span><span>Accepted <strong>'+esc(x.accepted)+'</strong></span><span>Rejected <strong>'+esc(x.rejected)+'</strong></span><span>Pending <strong>'+esc(x.remaining)+'</strong></span></div><div class="order-earnings">Work earnings <strong>'+esc(liveMoney(x.earnings))+'</strong></div></article>').join(''):'<div class="empty">No orders for this selection.</div>')+'<p class="help">Orders are grouped by received month; progress reflects current completion, including later work dates.</p>';};const run=async()=>{const n=++seq;adminMonth=month.value;adminStudio=studio.value;out.innerHTML='<div class="card empty">Loading orders…</div>';try{const r=await api('admin_orders',{month:month.value+'-01',studio_id:studio.value});if(n!==seq||!out.isConnected)return;all=r.rows||[];show()}catch(e){if(n===seq&&out.isConnected)out.innerHTML=card('', '<div class="empty">'+esc(e.message)+'</div>')}};month.onchange=studio.onchange=run;state.onchange=show;run();}
+function bindAdminOrders(){
+ const month=root.querySelector('#ordersMonth');
+ const studio=root.querySelector('#ordersStudio');
+ const state=root.querySelector('#ordersState');
+ const search=root.querySelector('#orderSearch');
+ const sort=root.querySelector('#orderSort');
+ const summary=root.querySelector('#orderSummary');
+ const results=root.querySelector('#orderResults');
+ const countLabel=root.querySelector('#orderCount');
+ const number=new Intl.NumberFormat('en-IN');
+ const dateLabel=value=>value?new Date(String(value).slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+ let request=0,orders=null;
+ function show(){
+   if(!orders)return;
+   const term=search.value.trim().toLowerCase();
+   const rows=orders.filter(x=>(state.value==='all'||x.status===state.value)&&
+     [x.product,x.vendor,x.studio].some(value=>String(value||'').toLowerCase().includes(term)));
+   if(sort.value==='qty')rows.sort((a,b)=>Number(b.remaining)-Number(a.remaining));
+   if(sort.value==='old'||sort.value==='new'){
+     const direction=sort.value==='old'?1:-1;
+     rows.sort((a,b)=>direction*String(a.received).localeCompare(String(b.received)));
+   }
+   const oldest=rows.map(x=>x.received).filter(Boolean).sort()[0];
+   countLabel.textContent=rows.length+' of '+orders.length+' orders'+
+     (rows.length!==orders.length?' · '+number.format(liveSum(rows,'remaining'))+' pending pieces':'')+
+     (oldest?' · Oldest received '+dateLabel(oldest):'');
+   if(!rows.length){
+     results.innerHTML='<div class="empty">No matching orders.</div>';
+     return;
+   }
+   const rejected=rows.some(x=>Number(x.rejected)>0);
+   const columns=[['received_pieces','Received'],['accepted','Completed']];
+   if(rejected)columns.push(['rejected','Rejected']);
+   columns.push(['remaining','Pending']);
+   const body=rows.map(x=>{
+     const done=x.status==='completed';
+     const percent=Math.min(100,100*(Number(x.accepted||0)+Number(x.rejected||0))/Math.max(1,Number(x.received_pieces)));
+     const quantities=columns.map(([key,label])=>'<td data-label="'+label+'">'+number.format(x[key]||0)+'</td>').join('');
+     return '<tr><td class="order-product"><strong>'+esc(x.product)+'</strong><small>'+esc(x.vendor)+'</small></td>'+
+       '<td class="order-studio">'+esc(x.studio)+'<small>'+dateLabel(x.received)+'</small></td>'+
+       quantities+'<td data-label="Earnings">'+esc(liveMoney(x.earnings))+'</td>'+
+       '<td class="order-progress"><span class="'+(done?'finished':'ongoing')+'">'+(done?'Completed':'In progress')+'</span>'+
+       (done&&x.closed_date?'<small>Closed '+dateLabel(x.closed_date)+'</small>':
+        '<progress aria-label="Pieces processed" value="'+percent+'" max="100"></progress>')+'</td></tr>';
+   }).join('');
+   results.innerHTML='<table aria-label="Studio orders"><thead><tr><th>Product / Vendor</th><th>Studio / Date</th>'+
+     columns.map(([,label])=>'<th>'+label+'</th>').join('')+'<th>Earnings</th><th>Status</th></tr></thead><tbody>'+body+'</tbody></table>';
+ }
+ async function run(){
+   const token=++request;
+   adminMonth=month.value;
+   adminStudio=studio.value;
+   orders=null;
+   summary.replaceChildren();
+   countLabel.textContent='';
+   results.textContent='Loading orders…';
+   try{
+     const response=await api('admin_orders',{month:month.value+'-01',studio_id:studio.value});
+     if(token!==request||!results.isConnected)return;
+     orders=response.rows||[];
+     summary.innerHTML=liveKpis([['Orders received',orders.length],['Completed orders',orders.filter(x=>x.status==='completed').length],
+       ['In progress',orders.filter(x=>x.status==='open').length],['Received pieces',number.format(liveSum(orders,'received_pieces'))],
+       ['Completed pieces',number.format(liveSum(orders,'accepted'))],['Pending pieces',number.format(liveSum(orders,'remaining'))]]);
+     show();
+   }catch(error){if(token===request&&results.isConnected)results.textContent=error.message}
+ }
+ bindCompactMonth('ordersMonth');
+ month.onchange=studio.onchange=run;
+ state.onchange=sort.onchange=search.oninput=show;
+ run();
+}
 // Smart entry: completed work only, exact catalogue and beneficiary-code matching.
 const narolVendorPresets=[{id:'4',name:'Harishbhai'},{id:'5',name:'Garishbhai'},{id:'6',name:'Montubhai'}];
 const narolProductGroups=[{label:'Kurti',items:[{id:'4',name:'Kurti',label:'Kurti'}]},{label:'Plaza(Girishbhai)',items:[{id:'5',name:'Plaza(Girishbhai)',label:'Plaza(Girishbhai)'},{id:'7',name:'Plaza(Girishbhai) — O/L',label:'O/L'},{id:'8',name:'Plaza(Girishbhai) — Pocket attach',label:'Pocket attach'},{id:'9',name:'Plaza(Girishbhai) — Bottom',label:'Bottom'}]},{label:'Pant',items:[{id:'6',name:'Pant',label:'Pant'},{id:'10',name:'Pant — Top stitch',label:'Top stitch'},{id:'11',name:'Pant — Poket attach',label:'Poket attach'},{id:'12',name:'Pant — O/L',label:'O/L'},{id:'13',name:'Pant — Elastic attach',label:'Elastic attach'},{id:'14',name:'Pant — Bottom hamming',label:'Bottom hamming'}]}];
@@ -570,7 +675,7 @@ if(page==='Payments')html+=card('',form('payment',studio()+select('beneficiary_i
 if(page==='Location reporting'){html+=card('', '<label for="trackerMonth">Reporting month</label><input id="trackerMonth" type="month" value="'+esc(adminMonth||today().slice(0,7))+'" max="'+today().slice(0,7)+'">')+'<div id="trackerResults" aria-live="polite"></div>';}if(a&&page==='Roster readiness'){html+='<div id="rosterReadiness" aria-live="polite"><div class="card empty">Loading roster review…</div></div>';}if(a&&page==='Master data')html+=rosterPanel('beneficiary');
 if(owner&&page==='Catalog'){html+=ownerCatalogPanel()+['vendor','product'].map(k=>'<details>'+accordionHeader('Add '+k,k==='vendor'?'building':'box')+card('New '+k,form('master','<input type="hidden" name="kind" value="'+k+'">'+field('name','Name')))+'</details>').join('');}
 if(owner&&page==='Accounts')html+=card('Create admin login',loginForm(null));
-if(user.role==='admin'&&page==='Orders'){html+='<div class="compact-filters admin-live-filters">'+compactMonthFilter('ordersMonth',adminMonth)+'<select id="ordersStudio" class="filter-chip" aria-label="Studio">'+optList([{value:'',label:'All studios'},...(data.studios||[]).map(s=>({value:s.id,label:s.name}))],adminStudio)+'</select><select id="ordersState" class="filter-chip" aria-label="Order status"><option value="all">All orders</option><option value="open">In progress</option><option value="completed">Completed</option></select></div><div id="adminOrders" aria-live="polite"></div>';}
+if(user.role==='admin'&&page==='Orders'){html+='<div class="compact-filters admin-live-filters order-period">'+compactMonthFilter('ordersMonth',adminMonth)+'<select id="ordersStudio" class="filter-chip" aria-label="Studio">'+optList([{value:'',label:'All studios'},...(data.studios||[]).map(s=>({value:s.id,label:s.name}))],adminStudio)+'</select></div><div id="orderSummary"></div><section class="order-list"><div class="order-tools"><input id="orderSearch" type="search" aria-label="Search orders" placeholder="Search product, vendor or studio"><select id="ordersState" class="filter-chip" aria-label="Order status"><option value="all">All orders</option><option value="open">In progress</option><option value="completed">Completed</option></select><select id="orderSort" aria-label="Sort work"><option value="">Default order</option><option value="old">Oldest received</option><option value="new">Newest received</option><option value="qty">Largest pending quantity</option></select></div><p id="orderCount" role="status"></p><div id="orderResults"></div></section><p class="help">Totals cover the selected month and studio. Progress includes work completed after the receipt month.</p>';}
 if(page==='Review')html+=card('',form('review',studio()+select('beneficiary_id','Beneficiary',bl)+fields(field('work_date','Work date','date',today()),field('amount','Approved income (₹)','number'))+field('reason','Reason for decision')+'<p class="help">Original manager and beneficiary entries remain unchanged.</p>'));
 if(a&&page==='Attendance correction')html+=card('Correct saved attendance',form('attendance_correction',studio()+select('beneficiary_id','Beneficiary',bl)+field('work_date','Date','date',today())+select('status','Correct status',['present','absent','half_day','leave','home_based'].map(x=>'<option value="'+x+'">'+statusName(x)+'</option>').join(''))+field('reason','Reason for correction')+'<p class="help">Only use this for an existing attendance mistake. The previous status and reason are recorded in the audit log.</p>'));
 if(a&&page==='Historical income'){html+='<div class="compact-filters admin-live-filters"><select class="filter-chip" id="archiveYear" aria-label="Year"><option value="">All years</option></select><select class="filter-chip" id="archiveMonth" aria-label="Month"><option value="">All months</option>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">'+m+'</option>').join('')+'</select><select class="filter-chip" id="archiveStudio" aria-label="Studio">'+optList([{value:'',label:'All studios'},...(data.studios||[]).map(s=>({value:s.id,label:s.name}))],'')+'</select><select class="filter-chip" id="archiveBatch" aria-label="Batch"><option value="">All batches</option></select></div><input class="history-search" type="search" id="archiveSearch" aria-label="Find beneficiary" placeholder="Find beneficiary" maxlength="100"><div id="archiveResults" aria-live="polite"></div><div class="quick history-paging"><button type="button" class="secondary" id="archivePrev">Previous</button><button type="button" class="secondary" id="archiveNext">Next</button></div>';}
