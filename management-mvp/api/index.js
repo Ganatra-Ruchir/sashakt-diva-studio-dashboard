@@ -169,10 +169,55 @@ module.exports=async(req,res)=>{
 res.setHeader('Cache-Control','no-store');if(req.method==='GET'){if(req.query?.health!=='1')return res.status(405).json({error:'Method not allowed'});try{if(!process.env.DATABASE_URL)return res.status(503).json({database:'not_configured'});await db().query('SELECT 1 FROM studios LIMIT 1');return res.json({database:'connected'})}catch{return res.status(503).json({database:'unavailable'})}}
 if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});if(!process.env.DATABASE_URL)return res.status(503).json({error:'Database connection has not been configured'});
 if(req.headers.origin&&req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'Invalid origin'});
-let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch{return res.status(400).json({error:'Invalid JSON'})}}b=b||{};let client,inTransaction=false;try{const a=b.action;let token=(req.headers.cookie||'').match(/(?:^|; )diva_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(a!=='login'&&!token)fail(401,'Sign in required');client=await db().connect();const q=(s,p=[])=>client.query(s,p);
+let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch{return res.status(400).json({error:'Invalid JSON'})}}b=b||{};let client,inTransaction=false;try{const a=b.action;let token=(req.headers.cookie||'').match(/(?:^|; )diva_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(!['login','password_reset_request'].includes(a)&&!token)fail(401,'Sign in required');client=await db().connect();const q=(s,p=[])=>client.query(s,p);
+if(a==='password_reset_request'){
+ const accepted={ok:true,message:'If the account is active, your request has been sent to the website owner. Contact the owner through your known official channel to verify your identity.'};
+ let name;try{name=normalizedUsername(b.username)}catch{return res.json(accepted)}
+ await q('BEGIN');inTransaction=true;
+ // Global and per-name limits do not depend on whether an account exists.
+ const keys=['global','name:'+hash(name)];
+ let allowed=true;
+ for(const key of keys){
+   const t=(await q("INSERT INTO diva_password_reset_throttle(key,attempts) VALUES($1,1) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN diva_password_reset_throttle.window_start<now()-interval '15 minutes' THEN 1 ELSE LEAST(diva_password_reset_throttle.attempts+1,10000) END,window_start=CASE WHEN diva_password_reset_throttle.window_start<now()-interval '15 minutes' THEN now() ELSE diva_password_reset_throttle.window_start END RETURNING attempts",[key])).rows[0];
+   if(Number(t.attempts)>(key==='global'?120:3)){allowed=false;break;}
+ }
+ if(allowed){
+   await q("UPDATE diva_password_reset_requests SET status='expired',resolved_at=now() WHERE status='pending' AND requested_at<now()-interval '24 hours' AND user_id IN (SELECT id FROM app_users WHERE username=$1)",[name]);
+   await q("INSERT INTO diva_password_reset_requests(user_id) SELECT id FROM app_users WHERE username=$1 AND active ON CONFLICT(user_id) WHERE status='pending' DO NOTHING",[name]);
+ }
+ await q('COMMIT');inTransaction=false;return res.json(accepted);
+}
 if(a==='login'){let name;try{name=normalizedUsername(b.username)}catch(e){loginFailure('invalid_username');throw e}const pw=typeof b.password==='string'?b.password:'';if(!pw||pw.length>128||pw.includes('\u0000')){loginFailure('invalid_password_input');fail(400,'Invalid credentials');}const attempt=await q("INSERT INTO login_attempts(username,attempts) VALUES($1,1) ON CONFLICT(username) DO UPDATE SET attempts=CASE WHEN login_attempts.window_start<now()-interval '15 minutes' THEN 1 ELSE login_attempts.attempts+1 END,window_start=CASE WHEN login_attempts.window_start<now()-interval '15 minutes' THEN now() ELSE login_attempts.window_start END RETURNING attempts",[name]);if(attempt.rows[0].attempts>8){loginFailure('rate_limited');fail(429,'Try again later');}const r=await q('SELECT id,username,role,studio_id,beneficiary_id,must_change_password,display_name FROM app_users WHERE username=$1 AND active AND password_hash=crypt($2,password_hash)',[name,pw]);if(!r.rowCount){loginFailure('invalid_credentials');fail(401,'Invalid credentials');}token=crypto.randomBytes(32).toString('hex');await q("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')",[hash(token),r.rows[0].id]);await q('UPDATE login_attempts SET attempts=0 WHERE username=$1',[name]);const u=r.rows[0];const data=u.must_change_password?null:await run(client,u,'data',{});res.setHeader('Set-Cookie',cookie(token));return res.json({user:u,data});}
 if(!token)fail(401,'Sign in required');const r=await q('SELECT u.id,u.username,u.role,u.studio_id,u.beneficiary_id,u.must_change_password,u.display_name FROM sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active',[hash(token)]);if(!r.rowCount)fail(401,'Sign in required');const u=r.rows[0];if(a==='logout'){await q('DELETE FROM sessions WHERE token_hash=$1',[hash(token)]);res.setHeader('Set-Cookie','diva_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');return res.json({ok:true})}if(a==='me')return res.json({user:u});if(a==='bootstrap')return res.json({user:u,data:u.must_change_password?null:await run(client,u,'data',{})});
 if(a==='change_password'){const pw=String(b.password||'');if(pw.length<12||pw.length>64)fail(400,'Password must be 12–64 characters');const result=await q("UPDATE app_users SET password_hash=crypt($1,gen_salt('bf',12)),must_change_password=false WHERE id=$2 AND password_hash=crypt($3,password_hash)",[pw,u.id,String(b.current_password||'')]);if(!result.rowCount)fail(400,'Incorrect current password');await q('DELETE FROM sessions WHERE user_id=$1',[u.id]);res.setHeader('Set-Cookie','diva_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');return res.json({ok:true});}
-if(u.must_change_password)fail(403,'Change temporary password before continuing');const readOnly=new Set(['data','attendance_day','daily_activity_list','income_day','manager_tasks','manager_history','historical_income','operational_dashboard','admin_dashboard','admin_live_dashboard','admin_orders','manager_dashboard','location_reporting','roster_readiness','verification_records','owner_report','impact_live']);if(!readOnly.has(a)){await q('BEGIN');inTransaction=true;}const result=await run(client,u,a,b);if(inTransaction){await q('COMMIT');inTransaction=false;}return res.json(result);
+if(u.must_change_password)fail(403,'Change temporary password before continuing');
+if(a==='password_reset_list'){
+ check(u.role==='owner');
+ const rows=(await q("SELECT r.id::text,u.id::text AS account_id,u.username,u.role,u.display_name,s.name AS studio,r.requested_at,CASE WHEN r.status='pending' AND r.requested_at<now()-interval '24 hours' THEN 'expired' ELSE r.status END AS status,r.resolved_at FROM diva_password_reset_requests r JOIN app_users u ON u.id=r.user_id LEFT JOIN studios s ON s.id=u.studio_id WHERE r.requested_at>now()-interval '30 days' ORDER BY (r.status='pending' AND r.requested_at>=now()-interval '24 hours') DESC,r.requested_at DESC LIMIT 200")).rows;
+ return res.json({rows});
+}
+if(a==='password_reset_decide'){
+ check(u.role==='owner');
+ const rid=id(b.id),decision=String(b.decision||'');
+ if(!['approve','reject'].includes(decision))fail(400,'Invalid decision');
+ if(decision==='approve'&&b.verified!==true)fail(400,'Verify the account holder using a known official channel first');
+ await q('BEGIN');inTransaction=true;
+ const row=(await q("SELECT r.id,r.user_id,u.username,u.active FROM diva_password_reset_requests r JOIN app_users u ON u.id=r.user_id WHERE r.id=$1 AND r.status='pending' AND r.requested_at>=now()-interval '24 hours' FOR UPDATE OF r,u",[rid])).rows[0];
+ if(!row)fail(409,'Request already resolved or expired');
+ if(String(row.user_id)===String(u.id))fail(403,'An owner cannot resolve their own recovery request');
+ let temporary_password;
+ if(decision==='approve'){
+   if(!row.active)fail(409,'The account is inactive');
+   temporary_password=crypto.randomBytes(18).toString('base64url');
+   await q("UPDATE app_users SET password_hash=crypt($1,gen_salt('bf',12)),must_change_password=true WHERE id=$2",[temporary_password,row.user_id]);
+   await q('DELETE FROM sessions WHERE user_id=$1',[row.user_id]);
+   await q('DELETE FROM login_attempts WHERE username=$1',[row.username]);
+ }
+ await q("UPDATE diva_password_reset_requests SET status=$1,resolved_at=now(),resolved_by=$2 WHERE id=$3",[decision==='approve'?'approved':'rejected',u.id,rid]);
+ await q('INSERT INTO audit_log(actor_id,action,entity,entity_id,new_value) VALUES($1,$2,$3,$4,$5::jsonb)',[u.id,'password_reset_'+decision,'app_users',row.user_id,JSON.stringify({request_id:rid})]);
+ await q('COMMIT');inTransaction=false;
+ return res.json({ok:true,...(temporary_password?{temporary_password}: {})});
+}
+const readOnly=new Set(['data','attendance_day','daily_activity_list','income_day','manager_tasks','manager_history','historical_income','operational_dashboard','admin_dashboard','admin_live_dashboard','admin_orders','manager_dashboard','location_reporting','roster_readiness','verification_records','owner_report','impact_live']);if(!readOnly.has(a)){await q('BEGIN');inTransaction=true;}const result=await run(client,u,a,b);if(inTransaction){await q('COMMIT');inTransaction=false;}return res.json(result);
 }catch(e){if(client&&inTransaction)await client.query('ROLLBACK').catch(()=>{});return res.status(e.status||((e.code==='23505'||e.code==='23514')?409:500)).json({error:e.status?e.message:e.code==='23505'?'Record already exists':e.code==='23514'?'Invalid record':'Request failed'});}finally{client?.release();}
 };
