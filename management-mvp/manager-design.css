@@ -1,339 +1,339 @@
-/* Diva manager: micro-UI system, scoped to role. */
-body:has(#root .manager-layout){background:#FFFFFF;color:#202124}
-body:has(#root .manager-layout)>header{background:#FFFFFF;border-bottom:1px solid rgb(32 33 36 / 15%);color:#202124;box-shadow:none;padding:12px clamp(12px,3vw,32px)}
-body:has(#root .manager-layout)>header strong{font-size:16px;letter-spacing:.065em;color:#171717;font-weight:750}
-body:has(#root .manager-layout)>header small{font-size:12px;color:#202124;line-height:1.4}
-body:has(#root .manager-layout)>header #logout{background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);color:#202124;border-radius:10px;min-height:44px;box-shadow:none;font-size:13px;padding:8px 14px}
-#root .manager-layout{--d-ink:#202124;--d-muted:#202124;--d-line:rgb(32 33 36 / 15%);--d-panel:#FFFFFF;--d-soft:#FFFFFF;--d-gold:#171717;--d-accent:#FFFFFF;--d-green:#171717;--d-red:#171717;--d-radius:14px;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--d-ink)}
-#root .manager-layout .workspace{width:100%;max-width:1040px;margin:0 auto;min-width:0;animation:none!important;opacity:1!important;transform:none!important}
-#root .manager-layout .workspace>p.muted{font-size:12px;font-weight:600;color:var(--d-muted);margin:0 0 4px;line-height:1.4}
-#root .manager-layout .workspace>h1{font-size:clamp(25px,4vw,30px)!important;line-height:1.17;letter-spacing:-.035em;margin:0 0 16px!important;color:var(--d-ink);font-weight:750}
-#root .manager-layout .workspace :is(h2,h3){color:var(--d-ink);letter-spacing:-.018em;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-#root .manager-layout .workspace h2{font-size:17px!important;margin:0 0 12px}
-#root .manager-layout .workspace h3{font-size:15px!important;margin:14px 0 8px}
-#root .manager-layout .workspace :is(.card,.wo-panel,.manager-more-list){background:var(--d-panel);border:1px solid var(--d-line);border-radius:var(--d-radius)!important;box-shadow:none!important;min-width:0;max-width:100%;margin:0 0 12px}
-#root .manager-layout .workspace :is(.card,.wo-panel){padding:16px!important}
-#root .manager-layout .workspace .card .card{padding:12px!important;margin:8px 0;border-radius:10px!important}
-#root .manager-layout .workspace :is(.help,.smallnote,.muted,.wo-meta,.wo-status,.kpi-note){font-size:12px!important;line-height:1.5;color:var(--d-muted);overflow-wrap:anywhere}
-#root .manager-layout .workspace label{font-size:13px!important;line-height:1.4;font-weight:650;color:var(--d-ink);margin:12px 0 5px}
-#root .manager-layout .workspace :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px!important;border:1px solid rgb(32 33 36 / 15%)!important;background:#FFFFFF;color:var(--d-ink);border-radius:10px!important;padding:10px 12px!important;font-size:16px!important;line-height:1.35;box-shadow:none!important;max-width:100%;min-width:0}
-#root .manager-layout .workspace :is(input,textarea)::placeholder{color:#202124;opacity:1}
-#root .manager-layout .workspace textarea{font:inherit;min-height:100px!important;resize:vertical;width:100%}
-#root .manager-layout .workspace :is(input,select,textarea):disabled{background:#FFFFFF;color:#202124}
-#root .manager-layout .workspace :is(input,select,textarea):focus-visible,#root .manager-layout :is(button,summary,a):focus-visible{outline:2px solid var(--d-gold)!important;outline-offset:3px!important}
-#root .manager-layout .workspace :is(button,summary){min-height:48px!important;touch-action:manipulation;line-height:1.35}
-#root .manager-layout .workspace button{font-size:14px!important;font-weight:650;border-radius:10px!important;box-shadow:none!important;letter-spacing:0;padding:10px 14px}
-#root .manager-layout .workspace button:not(.secondary):not(.present):not(.absent):not(.password-toggle):not(.rowedit):not([data-page]):not(.wo-person-summary):not(.wo-nav-tile):not(.wo-back){background:var(--d-gold);border:1px solid var(--d-gold);color:#FFFFFF}
-#root .manager-layout .workspace :is(button.secondary,button.rowedit,button.password-toggle){background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);color:#202124;box-shadow:none}
-#root .manager-layout .workspace button:disabled{opacity:1!important;background:#FFFFFF!important;color:#202124!important;border-color:rgb(32 33 36 / 15%)!important;cursor:not-allowed}
-#root .manager-layout .workspace :is(button[aria-busy=true],form[aria-busy=true] button[type=submit]){opacity:1!important;cursor:progress}
-#root .manager-layout .workspace button[type=submit]{background:var(--d-gold);color:#FFFFFF;min-height:50px!important;margin:16px 0 0!important;width:100%!important;border:1px solid var(--d-gold);font-weight:700}
-#root .manager-layout .workspace :is(.quick,.toolbar,.smart-actions,.roster-actions){gap:8px;align-items:center}
-#root .manager-layout .workspace .quick button{margin:0}
-#root .manager-layout .workspace :is(.empty,.manager-empty){text-align:center;color:var(--d-muted);padding:24px 12px;font-size:14px;line-height:1.5}
-#root .manager-layout .workspace .scroll{border-radius:10px;max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
-#root .manager-layout .workspace :is(th,td){padding:11px 10px!important;border-bottom:1px solid #FFFFFF;font-size:13px;vertical-align:middle}
-#root .manager-layout .workspace th{font-weight:650;color:#202124;background:#FFFFFF;font-size:12px}
-#root .manager-layout .workspace details{border:1px solid var(--d-line);border-radius:12px;background:#FFFFFF;padding:0;margin:10px 0}
-#root .manager-layout .workspace details>summary{padding:12px 14px;display:flex;align-items:center;gap:8px;color:var(--d-ink);font-weight:700;cursor:pointer;list-style:none}
-#root .manager-layout .workspace details>summary::-webkit-details-marker{display:none}
-#root .manager-layout .workspace details>summary::after{content:'›';margin-inline-start:auto;font-size:22px;color:var(--d-muted);flex:none;line-height:1}
-#root .manager-layout .workspace details[open]>summary::after{transform:rotate(90deg)}
-#root .manager-layout .workspace details[open]>summary{border-bottom:1px solid #FFFFFF}
-#root .manager-layout .workspace details>form,#root .manager-layout .workspace details>.assignment-form{padding:12px}
-#root .manager-layout .workspace .compact-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;width:100%;margin:0 0 14px}
-#root .manager-layout .workspace .compact-filters>*{min-width:0}
-#root .manager-layout .workspace .compact-filters :is(select,button){min-width:0;padding:8px!important;white-space:normal;overflow-wrap:anywhere;font-size:13px!important}
-#root .manager-layout .workspace .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
-#root .manager-layout .workspace .kpis .metric-card{position:relative;padding:14px!important;margin:0;min-height:92px!important}
-#root .manager-layout .workspace .metric-card h2{font-size:12px!important;line-height:1.4;color:var(--d-muted);font-weight:600;margin:0 25px 7px 0}
-#root .manager-layout .workspace .metric-card .kpi{font-size:clamp(21px,4.6vw,27px)!important;color:var(--d-ink);line-height:1.2;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
-#root .manager-layout .workspace .metric-icon{color:var(--d-gold);background:var(--d-accent);border-radius:9px}
-#root .manager-layout .workspace .kpi-note:empty{display:none}
-#root .manager-layout .workspace .attendance-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:12px}
-#root .manager-layout .workspace .today-chip{background:#FFFFFF;border:1px solid #FFFFFF;border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
-#root .manager-layout .workspace .today-chip label{margin:0 0 5px;font-size:12px!important}
-#root .manager-layout .workspace .today-chip strong{font-size:16px!important;color:var(--d-ink);font-weight:750}
-#root .manager-layout .workspace .today-chip span{font-size:12px;color:var(--d-muted)}
-#root .manager-layout .workspace #markall{width:100%;font-size:13px!important;margin:8px 0!important}
-#root .manager-layout .workspace #attendanceCount{background:#FFFFFF;color:#171717;border:0;border-radius:9px;padding:10px 12px!important;margin:12px 0!important;font-size:13px!important;line-height:1.45}
-#root .manager-layout .workspace .smart-attendance-filter{min-height:44px;display:flex;align-items:center;gap:10px;font-size:13px!important;margin:6px 0}
-#root .manager-layout .workspace .smart-attendance-filter input{accent-color:var(--d-gold);width:20px!important;height:20px!important;min-height:20px!important;flex:none}
-#root .manager-layout .workspace .attrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.9fr);gap:10px;padding:11px 0!important;align-items:center;border-bottom:1px solid #FFFFFF}
-#root .manager-layout .workspace .attrow>label{margin:0;font-size:14px!important;line-height:1.45;overflow-wrap:anywhere}
-#root .manager-layout .workspace .attbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
-#root .manager-layout .workspace .attbuttons button{width:100%;margin:0;min-height:48px!important;padding:6px 3px!important;font-size:12px!important;background:#FFFFFF;color:#202124;border:1px solid rgb(32 33 36 / 15%)}
-#root .manager-layout .workspace .attbuttons button.present[aria-pressed=true]{background:#FFFFFF!important;color:#171717!important;border-color:#171717!important;font-weight:750}
-#root .manager-layout .workspace .attbuttons button.absent[aria-pressed=true]{background:#FFFFFF!important;color:#171717!important;border-color:#171717!important;font-weight:750}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true]::before{content:'✓ ';font-weight:750}
-#root .manager-layout .workspace .saved-label{color:#171717;font-weight:650;margin-top:3px}
-#root .manager-layout .workspace .attendance-alumni-tag{background:#FFFFFF;color:#171717;font-size:11px;padding:2px 6px;border-radius:5px}
-#root .manager-layout .workspace .wo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-#root .manager-layout .workspace .wo-top h2{margin:0}
-#root .manager-layout .workspace .wo-status{margin:9px 0}
-#root .manager-layout .workspace .wo-nav-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:66px!important;padding:12px!important;background:#FFFFFF;color:var(--d-ink);border:1px solid var(--d-line);margin:6px 0!important}
-#root .manager-layout .workspace .wo-nav-text{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
-#root .manager-layout .workspace .wo-nav-text strong{font-size:15px;font-weight:700;color:var(--d-ink)}
-#root .manager-layout .workspace .wo-nav-text small{font-size:12px;color:var(--d-muted);font-weight:500}
-#root .manager-layout .workspace .wo-chevron{color:var(--d-muted);font-size:22px;flex:none}
-#root .manager-layout .workspace .wo-back{width:auto;background:#FFFFFF;color:var(--d-gold);margin:4px 0 9px!important}
-#root .manager-layout .workspace :is(.wo-body,.wo-editor,.wo-roster){padding:12px;min-width:0}
-#root .manager-layout .workspace .wo-counts{gap:6px;min-width:0;flex-wrap:wrap}
-#root .manager-layout .workspace .wo-person-summary{padding:12px!important;border:1px solid rgb(32 33 36 / 15%);color:var(--d-ink);background:#FFFFFF;text-align:left}
-#root .manager-layout .workspace .wo-person-name{font-size:14px;font-weight:650;overflow-wrap:anywhere}
-#root .manager-layout .workspace .wo-person-number{font-size:12px;font-weight:600;color:var(--d-muted)}
-#root .manager-layout .workspace .wo-complete{background:var(--d-gold)!important;color:white!important;border:1px solid var(--d-gold)!important}
-#root .manager-layout .workspace .wo-complete:disabled{background:#FFFFFF!important;color:#202124!important}
-#root .manager-layout .workspace .work-add>summary{background:#FFFFFF;border-radius:11px;color:#171717;font-size:15px!important}
-#root .manager-layout .workspace .work-add[open]>summary{border-radius:11px 11px 0 0}
-#root .manager-layout .workspace .manager-completion-field{margin:0 0 14px;padding:10px;background:#FFFFFF;border:1px solid #FFFFFF;border-radius:10px}
-#root .manager-layout .workspace .manager-completion-field label{margin:0 0 5px}
-#root .manager-layout .workspace :is(.cf-confirm,.smart-work,.totalbar){border:1px solid rgb(32 33 36 / 15%);border-radius:10px;background:#FFFFFF;color:#171717;padding:12px}
-#root .manager-layout .workspace .wo-storage-row{border-bottom:1px solid #FFFFFF;padding:12px 0}
-#root .manager-layout .workspace .wo-stock-preview{border-radius:9px;background:#FFFFFF;padding:10px}
-#root .manager-layout .workspace .history-paging{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;gap:8px}
-#root .manager-layout .workspace .history-paging button{width:100%;margin:0}
-#root .manager-layout .workspace .manager-more-list button{min-height:64px!important;text-align:left;background:#FFFFFF;color:var(--d-ink);padding:12px 16px!important;border-radius:0!important;border:0;border-bottom:1px solid #FFFFFF}
-#root .manager-layout .workspace .manager-more-list button:last-child{border-bottom:0}
-#root .manager-layout .workspace .manager-more-list .ui-icon{color:var(--d-gold)}
-#root .manager-layout .workspace .manager-activity-form{display:grid;gap:4px}
-#root .manager-layout .workspace .manager-activity-form label{margin:9px 0 3px}
-#root .manager-layout .workspace .manager-activity-form [role=status]{font-size:13px;line-height:1.5;color:var(--d-muted);margin:7px 0}
-#root .manager-layout .workspace #managerActivityScreen>h2{border-top:1px solid var(--d-line);padding-top:16px;margin-top:18px}
-#root .manager-layout .workspace #managerActivityScreen article{padding:12px 0;border-bottom:1px solid #FFFFFF;overflow-wrap:anywhere}
-#root .manager-layout .workspace #managerActivityScreen article p{color:var(--d-muted);margin:4px 0}
-#root .manager-layout .workspace .profile-edit{background:#FFFFFF;border:1px solid #FFFFFF;border-radius:12px;padding:14px;display:flex;justify-content:center}
-#root .manager-layout .workspace .password-field{position:relative}
-#root .manager-layout .workspace .password-field input{padding-inline-end:82px!important}
-#root .manager-layout .workspace .password-toggle{min-width:64px;min-height:44px!important;font-size:13px!important;padding:6px 10px!important;margin:0}
-#root .manager-layout .workspace .manager-page-back{width:auto;min-height:48px!important;margin:0 0 12px!important;color:var(--d-gold);background:transparent;border:1px solid rgb(32 33 36 / 15%)}
+/* Shared signed-in account styles. */
+body:has(#root :is(.layout,.benef-shell)){background:#FFFFFF;color:#202124}
+body:has(#root :is(.layout,.benef-shell))>header{background:#FFFFFF;border-bottom:1px solid rgb(32 33 36 / 15%);color:#202124;box-shadow:none;padding:12px clamp(12px,3vw,32px)}
+body:has(#root :is(.layout,.benef-shell))>header strong{font-size:16px;letter-spacing:.065em;color:#171717;font-weight:750}
+body:has(#root :is(.layout,.benef-shell))>header small{font-size:12px;color:#202124;line-height:1.4}
+body:has(#root :is(.layout,.benef-shell))>header #logout{background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);color:#202124;border-radius:10px;min-height:44px;box-shadow:none;font-size:13px;padding:8px 14px}
+#root :is(.layout,.benef-shell){--d-ink:#202124;--d-muted:#202124;--d-line:rgb(32 33 36 / 15%);--d-panel:#FFFFFF;--d-soft:#FFFFFF;--d-gold:#171717;--d-accent:#FFFFFF;--d-green:#171717;--d-red:#171717;--d-radius:14px;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--d-ink)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card){width:100%;max-width:1040px;margin:0 auto;min-width:0;animation:none!important;opacity:1!important;transform:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>p.muted{font-size:12px;font-weight:600;color:var(--d-muted);margin:0 0 4px;line-height:1.4}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>h1{font-size:clamp(25px,4vw,30px)!important;line-height:1.17;letter-spacing:-.035em;margin:0 0 16px!important;color:var(--d-ink);font-weight:750}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(h2,h3){color:var(--d-ink);letter-spacing:-.018em;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) h2{font-size:17px!important;margin:0 0 12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) h3{font-size:15px!important;margin:14px 0 8px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.card,.wo-panel,.manager-more-list){background:var(--d-panel);border:1px solid var(--d-line);border-radius:var(--d-radius)!important;box-shadow:none!important;min-width:0;max-width:100%;margin:0 0 12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.card,.wo-panel){padding:16px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .card .card{padding:12px!important;margin:8px 0;border-radius:10px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.help,.smallnote,.muted,.wo-meta,.wo-status,.kpi-note){font-size:12px!important;line-height:1.5;color:var(--d-muted);overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) label{font-size:13px!important;line-height:1.4;font-weight:650;color:var(--d-ink);margin:12px 0 5px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px!important;border:1px solid rgb(32 33 36 / 15%)!important;background:#FFFFFF;color:var(--d-ink);border-radius:10px!important;padding:10px 12px!important;font-size:16px!important;line-height:1.35;box-shadow:none!important;max-width:100%;min-width:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,textarea)::placeholder{color:#202124;opacity:1}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) textarea{font:inherit;min-height:100px!important;resize:vertical;width:100%}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):disabled{background:#FFFFFF;color:#202124}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):focus-visible,#root :is(.layout,.benef-shell) :is(button,summary,a):focus-visible{outline:2px solid var(--d-gold)!important;outline-offset:3px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button,summary){min-height:48px!important;touch-action:manipulation;line-height:1.35}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button{font-size:14px!important;font-weight:650;border-radius:10px!important;box-shadow:none!important;letter-spacing:0;padding:10px 14px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button:not(.secondary):not(.present):not(.absent):not(.password-toggle):not(.rowedit):not([data-page]):not(.wo-person-summary):not(.wo-nav-tile):not(.wo-back){background:var(--d-gold);border:1px solid var(--d-gold);color:#FFFFFF}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button.secondary,button.rowedit,button.password-toggle){background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);color:#202124;box-shadow:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button:disabled{opacity:1!important;background:#FFFFFF!important;color:#202124!important;border-color:rgb(32 33 36 / 15%)!important;cursor:not-allowed}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button[aria-busy=true],form[aria-busy=true] button[type=submit]){opacity:1!important;cursor:progress}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button[type=submit]{background:var(--d-gold);color:#FFFFFF;min-height:50px!important;margin:16px 0 0!important;width:100%!important;border:1px solid var(--d-gold);font-weight:700}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.quick,.toolbar,.smart-actions,.roster-actions){gap:8px;align-items:center}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .quick button{margin:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.empty,.manager-empty){text-align:center;color:var(--d-muted);padding:24px 12px;font-size:14px;line-height:1.5}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .scroll{border-radius:10px;max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(th,td){padding:11px 10px!important;border-bottom:1px solid #FFFFFF;font-size:13px;vertical-align:middle}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) th{font-weight:650;color:#202124;background:#FFFFFF;font-size:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details{border:1px solid var(--d-line);border-radius:12px;background:#FFFFFF;padding:0;margin:10px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>summary{padding:12px 14px;display:flex;align-items:center;gap:8px;color:var(--d-ink);font-weight:700;cursor:pointer;list-style:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>summary::-webkit-details-marker{display:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>summary::after{content:'›';margin-inline-start:auto;font-size:22px;color:var(--d-muted);flex:none;line-height:1}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details[open]>summary::after{transform:rotate(90deg)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details[open]>summary{border-bottom:1px solid #FFFFFF}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>form,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>.assignment-form{padding:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;width:100%;margin:0 0 14px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters>*{min-width:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters :is(select,button){min-width:0;padding:8px!important;white-space:normal;overflow-wrap:anywhere;font-size:13px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis .metric-card{position:relative;padding:14px!important;margin:0;min-height:92px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .metric-card h2{font-size:12px!important;line-height:1.4;color:var(--d-muted);font-weight:600;margin:0 25px 7px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .metric-card .kpi{font-size:clamp(21px,4.6vw,27px)!important;color:var(--d-ink);line-height:1.2;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .metric-icon{color:var(--d-gold);background:var(--d-accent);border-radius:9px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpi-note:empty{display:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attendance-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .today-chip{background:#FFFFFF;border:1px solid #FFFFFF;border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .today-chip label{margin:0 0 5px;font-size:12px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .today-chip strong{font-size:16px!important;color:var(--d-ink);font-weight:750}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .today-chip span{font-size:12px;color:var(--d-muted)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #markall{width:100%;font-size:13px!important;margin:8px 0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #attendanceCount{background:#FFFFFF;color:#171717;border:0;border-radius:9px;padding:10px 12px!important;margin:12px 0!important;font-size:13px!important;line-height:1.45}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .smart-attendance-filter{min-height:44px;display:flex;align-items:center;gap:10px;font-size:13px!important;margin:6px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .smart-attendance-filter input{accent-color:var(--d-gold);width:20px!important;height:20px!important;min-height:20px!important;flex:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.9fr);gap:10px;padding:11px 0!important;align-items:center;border-bottom:1px solid #FFFFFF}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attrow>label{margin:0;font-size:14px!important;line-height:1.45;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button{width:100%;margin:0;min-height:48px!important;padding:6px 3px!important;font-size:12px!important;background:#FFFFFF;color:#202124;border:1px solid rgb(32 33 36 / 15%)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button.present[aria-pressed=true]{background:#FFFFFF!important;color:#171717!important;border-color:#171717!important;font-weight:750}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button.absent[aria-pressed=true]{background:#FFFFFF!important;color:#171717!important;border-color:#171717!important;font-weight:750}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true]::before{content:'✓ ';font-weight:750}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .saved-label{color:#171717;font-weight:650;margin-top:3px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attendance-alumni-tag{background:#FFFFFF;color:#171717;font-size:11px;padding:2px 6px;border-radius:5px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-top h2{margin:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-status{margin:9px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-nav-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:66px!important;padding:12px!important;background:#FFFFFF;color:var(--d-ink);border:1px solid var(--d-line);margin:6px 0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-nav-text{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-nav-text strong{font-size:15px;font-weight:700;color:var(--d-ink)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-nav-text small{font-size:12px;color:var(--d-muted);font-weight:500}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-chevron{color:var(--d-muted);font-size:22px;flex:none}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-back{width:auto;background:#FFFFFF;color:var(--d-gold);margin:4px 0 9px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.wo-body,.wo-editor,.wo-roster){padding:12px;min-width:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-counts{gap:6px;min-width:0;flex-wrap:wrap}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-person-summary{padding:12px!important;border:1px solid rgb(32 33 36 / 15%);color:var(--d-ink);background:#FFFFFF;text-align:left}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-person-name{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-person-number{font-size:12px;font-weight:600;color:var(--d-muted)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-complete{background:var(--d-gold)!important;color:white!important;border:1px solid var(--d-gold)!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-complete:disabled{background:#FFFFFF!important;color:#202124!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .work-add>summary{background:#FFFFFF;border-radius:11px;color:#171717;font-size:15px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .work-add[open]>summary{border-radius:11px 11px 0 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-completion-field{margin:0 0 14px;padding:10px;background:#FFFFFF;border:1px solid #FFFFFF;border-radius:10px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-completion-field label{margin:0 0 5px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.cf-confirm,.smart-work,.totalbar){border:1px solid rgb(32 33 36 / 15%);border-radius:10px;background:#FFFFFF;color:#171717;padding:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-storage-row{border-bottom:1px solid #FFFFFF;padding:12px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-stock-preview{border-radius:9px;background:#FFFFFF;padding:10px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .history-paging{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;gap:8px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .history-paging button{width:100%;margin:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-more-list button{min-height:64px!important;text-align:left;background:#FFFFFF;color:var(--d-ink);padding:12px 16px!important;border-radius:0!important;border:0;border-bottom:1px solid #FFFFFF}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-more-list button:last-child{border-bottom:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-more-list .ui-icon{color:var(--d-gold)}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-activity-form{display:grid;gap:4px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-activity-form label{margin:9px 0 3px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-activity-form [role=status]{font-size:13px;line-height:1.5;color:var(--d-muted);margin:7px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #managerActivityScreen>h2{border-top:1px solid var(--d-line);padding-top:16px;margin-top:18px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #managerActivityScreen article{padding:12px 0;border-bottom:1px solid #FFFFFF;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #managerActivityScreen article p{color:var(--d-muted);margin:4px 0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .profile-edit{background:#FFFFFF;border:1px solid #FFFFFF;border-radius:12px;padding:14px;display:flex;justify-content:center}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .password-field{position:relative}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .password-field input{padding-inline-end:82px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .password-toggle{min-width:64px;min-height:44px!important;font-size:13px!important;padding:6px 10px!important;margin:0}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .manager-page-back{width:auto;min-height:48px!important;margin:0 0 12px!important;color:var(--d-gold);background:transparent;border:1px solid rgb(32 33 36 / 15%)}
 @media(min-width:761px){
- #root .manager-layout .workspace .kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
- #root .manager-layout .workspace button[type=submit]{width:auto!important;min-width:160px}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button[type=submit]{width:auto!important;min-width:160px}
 }
 @media(max-width:760px){
- body:has(#root .manager-layout) main{padding:14px 12px 0!important}
- #root .manager-layout{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
- #root .manager-layout .sidebar{padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))!important;background:#FFFFFF!important}
- #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{border:0!important;min-height:56px!important;padding:5px 1px!important;font-size:11px!important;background:transparent!important;color:#202124!important;overflow-wrap:normal!important}
- #root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active{background:#FFFFFF!important;color:#171717!important;font-weight:750!important}
- #root .manager-layout .workspace :is(.card,.wo-panel){padding:13px!important}
- #root .manager-layout .workspace .formgrid{grid-template-columns:minmax(0,1fr);gap:0}
- #root .manager-layout .workspace .alloc{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:8px;align-items:end}
- #root .manager-layout .workspace .alloc .bid{grid-column:1/-1}
- #root .manager-layout .workspace .alloc button{min-width:48px!important;padding:6px!important;margin:0!important}
- #root .manager-layout .workspace .allocation-labels{display:none}
- #root .manager-layout .workspace :is(.bf-controls,.manager-filter){gap:8px;min-width:0;flex-wrap:wrap}
- #root .manager-layout .workspace .attrow{grid-template-columns:minmax(0,1fr) minmax(140px,.95fr)}
- #root .manager-layout .workspace .wo-top{flex-wrap:wrap}
- #root .manager-layout .workspace .wo-body{padding:10px}
- #root .manager-layout .workspace .wo-roster{padding:8px 0}
- body:has(#root .manager-layout)>footer{display:none}
+ body:has(#root :is(.layout,.benef-shell)) main{padding:14px 12px 0!important}
+ #root :is(.layout,.benef-shell){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+ #root :is(.layout,.benef-shell) .sidebar{padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))!important;background:#FFFFFF!important}
+ #root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button{border:0!important;min-height:56px!important;padding:5px 1px!important;font-size:11px!important;background:transparent!important;color:#202124!important;overflow-wrap:normal!important}
+ #root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button.active{background:#FFFFFF!important;color:#171717!important;font-weight:750!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.card,.wo-panel){padding:13px!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .formgrid{grid-template-columns:minmax(0,1fr);gap:0}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .alloc{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:8px;align-items:end}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .alloc .bid{grid-column:1/-1}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .alloc button{min-width:48px!important;padding:6px!important;margin:0!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .allocation-labels{display:none}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.bf-controls,.manager-filter){gap:8px;min-width:0;flex-wrap:wrap}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attrow{grid-template-columns:minmax(0,1fr) minmax(140px,.95fr)}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-top{flex-wrap:wrap}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-body{padding:10px}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-roster{padding:8px 0}
+ body:has(#root :is(.layout,.benef-shell))>footer{display:none}
 }
-@media(max-width:350px){#root .manager-layout .workspace .attrow{grid-template-columns:1fr;gap:6px}#root .manager-layout .workspace .attendance-filters{grid-template-columns:1fr}#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{font-size:10px!important}}
-@media(prefers-reduced-motion:reduce){#root .manager-layout *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:350px){#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attrow{grid-template-columns:1fr;gap:6px}#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attendance-filters{grid-template-columns:1fr}#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){#root :is(.layout,.benef-shell) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Work drill-down: flat, compact lists instead of nested cards. */
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel{padding:14px!important;border:0!important;background:transparent!important;margin:0 0 12px}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel .wo-top{display:block;margin:0 0 8px}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel .wo-top h2{font-size:21px!important;line-height:1.25;margin:0}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel .wo-back{display:inline-flex;align-items:center;min-height:44px!important;padding:4px 0!important;margin:0 0 7px!important;background:transparent!important;border:0!important;color:#171717!important;font-size:13px!important;box-shadow:none!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel>input[type=search]{margin:4px 0 5px!important;min-height:44px!important;border-radius:10px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel .wo-status{font-size:12px!important;margin:5px 0 10px;min-height:0}
-#root .manager-layout [data-manager-screen=Tasks] .wo-list{background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);border-radius:12px;overflow:hidden}
-#root .manager-layout [data-manager-screen=Tasks] .wo-list:empty{display:none}
-#root .manager-layout [data-manager-screen=Tasks] .wo-nav-tile{border:0!important;border-bottom:1px solid #FFFFFF!important;border-radius:0!important;min-height:58px!important;padding:10px 12px!important;margin:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-nav-tile:last-child{border-bottom:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-nav-text strong{font-size:14px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-nav-text small{font-size:12px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-chevron{font-size:20px;color:#202124}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order{border:0!important;border-bottom:1px solid rgb(32 33 36 / 15%)!important;border-radius:0!important;margin:0!important;padding:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order:last-child{border-bottom:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order>summary{display:block!important;position:relative;padding:12px!important;min-height:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order>summary::after{content:'›';position:absolute;right:12px;top:12px;transform:none;font-size:20px;line-height:1}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order[open]>summary::after{transform:rotate(90deg)}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:20px;margin-bottom:9px}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order-title strong{font-size:14px!important;padding:0!important;display:inline!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-order-title .wo-meta{font-size:11px!important;margin:0;color:#202124;font-weight:500}
-#root .manager-layout [data-manager-screen=Tasks] .wo-counts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-weight:500!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-counts>span{display:flex;flex-direction:column;gap:1px;min-width:0}
-#root .manager-layout [data-manager-screen=Tasks] .wo-counts small{font-size:10px;color:#202124;font-weight:500}
-#root .manager-layout [data-manager-screen=Tasks] .wo-counts b{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums;color:#202124;overflow-wrap:anywhere}
-#root .manager-layout [data-manager-screen=Tasks] .wo-counts .wo-available b{color:#171717}
-#root .manager-layout [data-manager-screen=Tasks] .wo-body{padding:0 10px 12px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-roster{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:visible}
-#root .manager-layout [data-manager-screen=Tasks] :is(.wo-roster-head,.wo-person-summary){display:grid!important;grid-template-columns:minmax(0,1fr) repeat(3,minmax(35px,.35fr));align-items:center;gap:4px;text-align:right}
-#root .manager-layout [data-manager-screen=Tasks] .wo-roster-head{padding:8px 4px;background:#FFFFFF;font-size:10px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person{border:0!important;border-bottom:1px solid #FFFFFF!important;border-radius:0!important;margin:0!important;padding:0!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person>summary{border:0!important;border-radius:0!important;padding:9px 4px!important;min-height:52px!important;background:white;gap:4px}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person>summary::after{content:none!important;display:none!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-name{display:flex;align-items:center;gap:4px;text-align:left}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-name strong{font-size:12px!important;line-height:1.35!important;min-width:0;overflow-wrap:anywhere}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-caret{color:#202124;font-size:16px;flex:none;line-height:1}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person[open] .wo-person-caret{transform:rotate(90deg)}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-number{font-size:12px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-actions{display:flex;flex-wrap:wrap;gap:6px;background:#FFFFFF;padding:8px}
-#root .manager-layout [data-manager-screen=Tasks] .wo-person-actions .wo-button{flex:1 1 112px;min-height:44px!important;margin:0!important;padding:7px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-body>.wo-button{width:100%!important;margin:10px 0 0!important;min-height:44px!important}
-#root .manager-layout [data-manager-screen=Tasks] .manager-completion-field{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;padding:0;margin:0 0 10px}
-#root .manager-layout [data-manager-screen=Tasks] .manager-completion-field label{flex:1;margin:0;font-size:12px!important}
-#root .manager-layout [data-manager-screen=Tasks] .manager-completion-field input{width:148px;max-width:58%;min-height:44px!important;padding:7px!important;font-size:14px!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-panel[data-view=vendors] .manager-completion-field,#root .manager-layout [data-manager-screen=Tasks] .wo-panel[data-view=operations] .manager-completion-field{display:none!important}
-#root .manager-layout [data-manager-screen=Tasks]:has(.wo-panel:is([data-view=operations],[data-view=orders])) #addWork{display:none!important}
-#root .manager-layout [data-manager-screen=Tasks] #addWork>summary::after{content:none!important}
-#root .manager-layout [data-manager-screen=Tasks] .wo-list>.help{padding:12px;margin:0}
-#root .manager-layout [data-manager-screen=Tasks] .wo-list>.wo-button:not(.wo-nav-tile){margin:10px!important}
-@media(max-width:400px){#root .manager-layout [data-manager-screen=Tasks] .wo-panel{padding:0!important}#root .manager-layout [data-manager-screen=Tasks] .wo-roster-head,#root .manager-layout [data-manager-screen=Tasks] .wo-person-summary{grid-template-columns:minmax(0,1fr) repeat(3,minmax(32px,.36fr));gap:3px}#root .manager-layout [data-manager-screen=Tasks] .wo-roster-head{font-size:9px!important}}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel{padding:14px!important;border:0!important;background:transparent!important;margin:0 0 12px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel .wo-top{display:block;margin:0 0 8px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel .wo-top h2{font-size:21px!important;line-height:1.25;margin:0}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel .wo-back{display:inline-flex;align-items:center;min-height:44px!important;padding:4px 0!important;margin:0 0 7px!important;background:transparent!important;border:0!important;color:#171717!important;font-size:13px!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel>input[type=search]{margin:4px 0 5px!important;min-height:44px!important;border-radius:10px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel .wo-status{font-size:12px!important;margin:5px 0 10px;min-height:0}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-list{background:#FFFFFF;border:1px solid rgb(32 33 36 / 15%);border-radius:12px;overflow:hidden}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-list:empty{display:none}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-nav-tile{border:0!important;border-bottom:1px solid #FFFFFF!important;border-radius:0!important;min-height:58px!important;padding:10px 12px!important;margin:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-nav-tile:last-child{border-bottom:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-nav-text strong{font-size:14px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-nav-text small{font-size:12px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-chevron{font-size:20px;color:#202124}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order{border:0!important;border-bottom:1px solid rgb(32 33 36 / 15%)!important;border-radius:0!important;margin:0!important;padding:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order:last-child{border-bottom:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order>summary{display:block!important;position:relative;padding:12px!important;min-height:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order>summary::after{content:'›';position:absolute;right:12px;top:12px;transform:none;font-size:20px;line-height:1}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order[open]>summary::after{transform:rotate(90deg)}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:20px;margin-bottom:9px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order-title strong{font-size:14px!important;padding:0!important;display:inline!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-order-title .wo-meta{font-size:11px!important;margin:0;color:#202124;font-weight:500}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-counts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-weight:500!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-counts>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-counts small{font-size:10px;color:#202124;font-weight:500}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-counts b{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums;color:#202124;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-counts .wo-available b{color:#171717}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-body{padding:0 10px 12px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-roster{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:visible}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] :is(.wo-roster-head,.wo-person-summary){display:grid!important;grid-template-columns:minmax(0,1fr) repeat(3,minmax(35px,.35fr));align-items:center;gap:4px;text-align:right}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-roster-head{padding:8px 4px;background:#FFFFFF;font-size:10px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person{border:0!important;border-bottom:1px solid #FFFFFF!important;border-radius:0!important;margin:0!important;padding:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person>summary{border:0!important;border-radius:0!important;padding:9px 4px!important;min-height:52px!important;background:white;gap:4px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person>summary::after{content:none!important;display:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-name{display:flex;align-items:center;gap:4px;text-align:left}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-name strong{font-size:12px!important;line-height:1.35!important;min-width:0;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-caret{color:#202124;font-size:16px;flex:none;line-height:1}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person[open] .wo-person-caret{transform:rotate(90deg)}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-number{font-size:12px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-actions{display:flex;flex-wrap:wrap;gap:6px;background:#FFFFFF;padding:8px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-actions .wo-button{flex:1 1 112px;min-height:44px!important;margin:0!important;padding:7px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-body>.wo-button{width:100%!important;margin:10px 0 0!important;min-height:44px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .manager-completion-field{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;padding:0;margin:0 0 10px}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .manager-completion-field label{flex:1;margin:0;font-size:12px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .manager-completion-field input{width:148px;max-width:58%;min-height:44px!important;padding:7px!important;font-size:14px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel[data-view=vendors] .manager-completion-field,#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel[data-view=operations] .manager-completion-field{display:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks]:has(.wo-panel:is([data-view=operations],[data-view=orders])) #addWork{display:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] #addWork>summary::after{content:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-list>.help{padding:12px;margin:0}
+#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-list>.wo-button:not(.wo-nav-tile){margin:10px!important}
+@media(max-width:400px){#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-panel{padding:0!important}#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-roster-head,#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-person-summary{grid-template-columns:minmax(0,1fr) repeat(3,minmax(32px,.36fr));gap:3px}#root :is(.layout,.benef-shell) [data-manager-screen=Tasks] .wo-roster-head{font-size:9px!important}}
 
 /* Neutral manager palette: white and ink. No decorative gradients.
    Ink opacity is used only for separators and readable secondary text. */
-body:has(#root .manager-layout),body:has(#root .manager-layout)>header{background:#FFFFFF!important;color:#202124!important;background-image:none!important}
-body:has(#root .manager-layout)>header :is(strong,small){color:#202124!important}
-body:has(#root .manager-layout)>header #logout{background:#FFFFFF!important;color:#202124!important;border:1px solid rgb(32 33 36 / 18%)!important}
-#root .manager-layout{--d-ink:#202124;--d-muted:rgb(32 33 36 / 74%);--d-line:rgb(32 33 36 / 16%);--d-panel:#FFFFFF;--d-soft:#FFFFFF;--d-gold:#171717;--d-accent:#FFFFFF;--d-green:#171717;--d-red:#202124}
-#root .manager-layout :is(.sidebar,.workspace,.card,.metric-card,.wo-panel,.wo-list,.wo-order,.wo-editor,.wo-roster,.wo-person-actions,.bf-controls,.today-chip,.manager-completion-field,.smart-work,.totalbar,.cf-confirm,.wo-stock-preview,.profile-edit,.manager-more-list,.wo-roster-head,.attrow,.statuschip,.charttrack){background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;border-color:rgb(32 33 36 / 16%)!important;color:#202124}
-#root .manager-layout .workspace :is(.muted,.help,.smallnote,.wo-meta,.wo-status,.kpi-note,.wo-nav-text small,.wo-person-number,.wo-counts small,.statuschip){color:rgb(32 33 36 / 74%)!important}
-#root .manager-layout .workspace :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),#root .manager-layout .workspace .bf-controls select{background-color:#FFFFFF!important;background-image:none!important;color:#202124!important;border:1px solid rgb(32 33 36 / 24%)!important;box-shadow:none!important}
-#root .manager-layout .workspace select{appearance:auto!important;-webkit-appearance:menulist!important}
-#root .manager-layout .workspace :is(input,select,textarea):focus-visible,#root .manager-layout :is(button,summary,a):focus-visible{outline:2px solid #171717!important;outline-offset:2px!important;box-shadow:none!important}
-#root .manager-layout .workspace :is(button,summary),#root .manager-layout .sidebar button{background-image:none!important;box-shadow:none!important}
-#root .manager-layout .workspace button{background:#FFFFFF!important;color:#202124!important;border-color:rgb(32 33 36 / 20%)!important}
-#root .manager-layout .workspace :is(button[type=submit],.wo-complete,.wo-save){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
-#root .manager-layout .workspace :is(button.secondary,.wo-back,.wo-nav-tile,.password-toggle){color:#202124!important;background:#FFFFFF!important}
-#root .manager-layout .workspace :is(.wo-save,.wo-complete){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
-#root .manager-layout .workspace button:disabled{background:#FFFFFF!important;color:rgb(32 33 36 / 55%)!important;border-color:rgb(32 33 36 / 15%)!important}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true].present{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true].absent{background:#202124!important;color:#FFFFFF!important;border-color:#202124!important}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true].absent::before{content:'× '!important}
-#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{background:#FFFFFF!important;color:#202124!important;border:0!important;border-radius:0!important}
-#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active{background:#FFFFFF!important;color:#171717!important;box-shadow:inset 0 3px #171717!important}
-#root .manager-layout .workspace :is(.chartfill,.chartfill.live,.chartfill.verified,.chartfill.legacy,.chartfill.archive){background:#171717!important}
-#root .manager-layout .workspace :is(.metric-icon,.attendance-alumni-tag){background:#FFFFFF!important;color:#171717!important}
-#root .manager-layout .workspace :is(.wo-done,.wo-pending,.wo-available b,.wo-person-caret,.wo-chevron){color:#202124!important}
-#root .manager-layout .workspace .wo-editor{border-top:1px solid rgb(32 33 36 / 16%)!important;border-radius:0!important;padding:14px 0!important;margin-top:12px}
-#root .manager-layout .workspace .wo-editor h3{font-size:16px!important;margin:0 0 5px}
-#root .manager-layout .workspace .wo-editor label{display:grid;gap:5px;margin:12px 0!important}
-#root .manager-layout .workspace .wo-editor input,#root .manager-layout .workspace .wo-editor select{width:100%!important}
-#root .manager-layout .workspace .wo-editor-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:12px}
-#root .manager-layout .workspace .wo-editor-actions .wo-button{width:100%!important;min-height:48px!important;margin:0!important}
-#root .manager-layout .workspace .wo-editor[data-mode=fixed-person] .bf-controls{display:none!important}
-#root .manager-layout .workspace .wo-person[open]>summary{background:#FFFFFF!important}
-#root .manager-layout .workspace .work-add>summary{background:#FFFFFF!important;color:#171717!important}
+body:has(#root :is(.layout,.benef-shell)),body:has(#root :is(.layout,.benef-shell))>header{background:#FFFFFF!important;color:#202124!important;background-image:none!important}
+body:has(#root :is(.layout,.benef-shell))>header :is(strong,small){color:#202124!important}
+body:has(#root :is(.layout,.benef-shell))>header #logout{background:#FFFFFF!important;color:#202124!important;border:1px solid rgb(32 33 36 / 18%)!important}
+#root :is(.layout,.benef-shell){--d-ink:#202124;--d-muted:rgb(32 33 36 / 74%);--d-line:rgb(32 33 36 / 16%);--d-panel:#FFFFFF;--d-soft:#FFFFFF;--d-gold:#171717;--d-accent:#FFFFFF;--d-green:#171717;--d-red:#202124}
+#root :is(.layout,.benef-shell) :is(.sidebar,.workspace,.card,.metric-card,.wo-panel,.wo-list,.wo-order,.wo-editor,.wo-roster,.wo-person-actions,.bf-controls,.today-chip,.manager-completion-field,.smart-work,.totalbar,.cf-confirm,.wo-stock-preview,.profile-edit,.manager-more-list,.wo-roster-head,.attrow,.statuschip,.charttrack){background:#FFFFFF!important;background-image:none!important;box-shadow:none!important;border-color:rgb(32 33 36 / 16%)!important;color:#202124}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.muted,.help,.smallnote,.wo-meta,.wo-status,.kpi-note,.wo-nav-text small,.wo-person-number,.wo-counts small,.statuschip){color:rgb(32 33 36 / 74%)!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .bf-controls select{background-color:#FFFFFF!important;background-image:none!important;color:#202124!important;border:1px solid rgb(32 33 36 / 24%)!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) select{appearance:auto!important;-webkit-appearance:menulist!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):focus-visible,#root :is(.layout,.benef-shell) :is(button,summary,a):focus-visible{outline:2px solid #171717!important;outline-offset:2px!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button,summary),#root :is(.layout,.benef-shell) .sidebar button{background-image:none!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button{background:#FFFFFF!important;color:#202124!important;border-color:rgb(32 33 36 / 20%)!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button[type=submit],.wo-complete,.wo-save){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button.secondary,.wo-back,.wo-nav-tile,.password-toggle){color:#202124!important;background:#FFFFFF!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.wo-save,.wo-complete){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button:disabled{background:#FFFFFF!important;color:rgb(32 33 36 / 55%)!important;border-color:rgb(32 33 36 / 15%)!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true].present{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true].absent{background:#202124!important;color:#FFFFFF!important;border-color:#202124!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true].absent::before{content:'× '!important}
+#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button{background:#FFFFFF!important;color:#202124!important;border:0!important;border-radius:0!important}
+#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button.active{background:#FFFFFF!important;color:#171717!important;box-shadow:inset 0 3px #171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.chartfill,.chartfill.live,.chartfill.verified,.chartfill.legacy,.chartfill.archive){background:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.metric-icon,.attendance-alumni-tag){background:#FFFFFF!important;color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.wo-done,.wo-pending,.wo-available b,.wo-person-caret,.wo-chevron){color:#202124!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor{border-top:1px solid rgb(32 33 36 / 16%)!important;border-radius:0!important;padding:14px 0!important;margin-top:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor h3{font-size:16px!important;margin:0 0 5px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor label{display:grid;gap:5px;margin:12px 0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor input,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor select{width:100%!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:12px}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor-actions .wo-button{width:100%!important;min-height:48px!important;margin:0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-editor[data-mode=fixed-person] .bf-controls{display:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .wo-person[open]>summary{background:#FFFFFF!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .work-add>summary{background:#FFFFFF!important;color:#171717!important}
 
-#root .manager-layout .workspace button.wo-save,#root .manager-layout .workspace button.wo-complete,#root .manager-layout .workspace button[type=submit]{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
-#root .manager-layout .workspace button.wo-save:disabled,#root .manager-layout .workspace button.wo-complete:disabled,#root .manager-layout .workspace button[type=submit]:disabled{background:#FFFFFF!important;color:rgb(32 33 36 / 55%)!important;border-color:rgb(32 33 36 / 15%)!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.wo-save,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.wo-complete,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button[type=submit]{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.wo-save:disabled,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.wo-complete:disabled,#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button[type=submit]:disabled{background:#FFFFFF!important;color:rgb(32 33 36 / 55%)!important;border-color:rgb(32 33 36 / 15%)!important}
 
 /* Monochrome silver design. All colors are neutral; frosted KPI surfaces only.
    Scoped to managers, including the custom picker dialog mounted on body. */
-body:has(#root .manager-layout){background:#F3F4F6!important;color:#171717!important;color-scheme:light}
-body:has(#root .manager-layout)>header{background:rgba(255,255,255,.94)!important;color:#171717!important;border-bottom:1px solid #D2D5D9!important;box-shadow:none!important}
-body:has(#root .manager-layout)>header strong{font-size:15px!important;letter-spacing:.055em!important}
-body:has(#root .manager-layout)>header small{color:#606268!important;font-size:11px!important}
-body:has(#root .manager-layout)>header #logout{border:1px solid #C9CDD2!important;background:#fff!important;color:#171717!important;border-radius:10px!important;font-size:12px!important}
-#root .manager-layout{--d-ink:#171717;--d-muted:#606268;--d-line:#D2D5D9;--d-panel:#FFFFFF;--d-soft:#F3F4F6;--d-gold:#171717;--d-accent:#E8EAED;--d-green:#171717;--d-red:#171717;--d-radius:14px;color:#171717}
-#root .manager-layout .workspace{background:transparent!important;color:#171717!important}
-#root .manager-layout .workspace>h1{font-size:26px!important;font-weight:750!important;margin:2px 0 14px!important}
-#root .manager-layout .workspace>p.muted{font-size:12px!important;color:#606268!important}
-#root .manager-layout .workspace :is(.card,.wo-list,.manager-more-list){background:#FFFFFF!important;border:1px solid #D2D5D9!important;box-shadow:none!important}
-#root .manager-layout .workspace :is(.wo-editor,.wo-person-actions,.bf-controls,.today-chip,.profile-edit,.wo-roster-head,.wo-stock-preview,.smart-work,.totalbar,.cf-confirm,#attendanceCount){background:#F5F6F7!important;border-color:#D2D5D9!important;color:#171717!important}
-#root .manager-layout .workspace :is(.charttrack,.chartfill,.chartfill.live,.chartfill.legacy,.chartfill.verified,.chartfill.archive){border-radius:999px!important}
-#root .manager-layout .workspace .charttrack{background:#E1E3E6!important;height:5px!important}
-#root .manager-layout .workspace :is(.chartfill,.chartfill.live,.chartfill.legacy,.chartfill.verified,.chartfill.archive){background:#383A3E!important}
-#root .manager-layout .workspace :is(.muted,.help,.smallnote,.wo-meta,.wo-status,.kpi-note,.wo-nav-text small,.wo-person-number,.wo-counts small,.statuschip,.order-head .wo-stock-id){color:#606268!important}
-#root .manager-layout .workspace :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),#root .manager-layout .workspace button.diva-picker-trigger{background:#FFFFFF!important;border:1px solid #C9CDD2!important;color:#171717!important;border-radius:10px!important;box-shadow:none!important}
-#root .manager-layout .workspace button.diva-picker-trigger{font-size:13px!important;font-weight:550!important;padding:9px 11px!important;min-height:46px!important}
-#root .manager-layout .workspace :is(.diva-picker-chevron,.accordion-chevron,.wo-chevron,.wo-person-caret){color:#66696E!important}
-#root .manager-layout .workspace :is(.accordion-icon,.metric-icon){background:transparent!important;color:#4D5055!important;box-shadow:none!important;border:0!important}
-#root .manager-layout .workspace .ui-icon,#root .manager-layout .sidebar .ui-icon{color:inherit!important;stroke:currentColor!important;filter:none!important}
-#root .manager-layout .workspace :is(button[type=submit],button.wo-save,button.wo-complete){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important;box-shadow:none!important}
-#root .manager-layout .workspace :is(button[type=submit],button.wo-save,button.wo-complete):disabled{background:#E9EAEC!important;color:#696C71!important;border-color:#D2D5D9!important}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true].present{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
-#root .manager-layout .workspace .attbuttons button[aria-pressed=true].absent{background:#E2E4E7!important;color:#171717!important;border-color:#85898F!important}
-#root .manager-layout .workspace :is(.saved-label,.attendance-alumni-tag,.wo-done,.wo-pending,.wo-available b){color:#171717!important}
-#root .manager-layout .workspace .attendance-alumni-tag{background:#ECEDEF!important}
-#root .manager-layout .workspace :is(input,select,textarea,button,summary,a):focus-visible{outline:2px solid #52555A!important;outline-offset:2px!important}
-#root .manager-layout .sidebar{background:#FFFFFF!important;border-color:#D2D5D9!important;box-shadow:0 -2px 10px rgba(0,0,0,.035)!important}
-#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button{background:transparent!important;color:#66696E!important;box-shadow:none!important}
-#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active{background:#ECEDEF!important;color:#171717!important;box-shadow:none!important;border-radius:12px!important}
-#root .manager-layout .sidebar .navgroup:not(.secondarynav)>button.active .ui-icon{color:#171717!important;stroke:currentColor!important}
-#root .manager-layout .workspace .kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 14px!important;align-items:stretch}
-#root .manager-layout .workspace .kpis>.metric-card{position:relative;display:flex;flex-direction:column;gap:4px!important;min-height:105px!important;padding:13px!important;margin:0!important;border:1px solid #C9CDD2!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(241,242,244,.88))!important;box-shadow:0 1px 2px rgba(25,29,35,.045),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
-#root .manager-layout .workspace .kpis>.metric-card h2{font-size:12px!important;font-weight:600!important;color:#55585E!important;line-height:1.3!important;margin:0 20px 2px 0!important;max-width:none!important;min-height:0!important}
-#root .manager-layout .workspace .kpis>.metric-card .kpi{font-size:26px!important;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#171717!important;line-height:1.2!important;font-weight:730!important;margin:3px 0!important}
-#root .manager-layout .workspace .kpis>.metric-card .kpi-note{font-size:11px!important;line-height:1.35!important;margin:0!important;font-weight:450!important}
-#root .manager-layout .workspace .kpis>.metric-card .metric-icon{width:20px!important;height:20px!important;top:12px!important;right:11px!important;color:#66696E!important}
-#root .manager-layout .workspace .kpis>.metric-card .metric-icon .ui-icon{width:16px!important;height:16px!important}
-#root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd){grid-column:1/-1}
-#root .manager-layout .workspace #storageResults>.kpis>.metric-card:first-child:nth-last-child(3){grid-column:1/-1;min-height:90px!important}
-#root .manager-layout .workspace #storageResults>.kpis>.metric-card:last-child:nth-child(3){grid-column:auto}
-#root .manager-layout .workspace #storageResults>.kpis>.metric-card:not(:first-child){min-height:88px!important}
-#root .manager-layout .workspace #storageResults .storage-order{border:1px solid #D2D5D9!important;border-radius:13px!important;background:#FFFFFF!important;padding:12px!important;margin:0 0 10px!important}
-#root .manager-layout .workspace #storageResults .order-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px!important;margin:0 0 5px!important}
-#root .manager-layout .workspace #storageResults .order-head strong{font-size:14px!important;line-height:1.35!important;overflow-wrap:anywhere}
-#root .manager-layout .workspace #storageResults .order-head .wo-stock-id{margin-left:0;font-size:11px!important}
-#root .manager-layout .workspace #storageResults .storage-order>p.help{margin:3px 0 10px!important;font-size:11px!important}
-#root .manager-layout .workspace #storageResults .order-counts{gap:7px!important;margin:8px 0!important}
-#root .manager-layout .workspace #storageResults .order-counts span{font-size:11px!important;color:#606268!important}
-#root .manager-layout .workspace #storageResults .order-counts strong{font-size:18px!important;color:#171717!important;font-variant-numeric:tabular-nums}
-#root .manager-layout .workspace .storage-assignment{margin:10px 0 0!important;border:1px solid #C9CDD2!important;border-radius:10px!important;background:#FFFFFF!important}
-#root .manager-layout .workspace details>summary.accordion-summary::after{content:none!important;display:none!important}
-#root .manager-layout .workspace .storage-assignment>summary.accordion-summary{padding:8px 10px!important;gap:8px!important;min-height:48px!important}
-#root .manager-layout .workspace .storage-assignment .accordion-title{font-size:13px!important}
-#root .manager-layout .workspace .work-add>summary{color:#171717!important;background:#F5F6F7!important}
-#root .manager-layout .workspace .compact-filters{grid-template-columns:minmax(0,.8fr) minmax(0,.85fr) minmax(0,1.35fr)!important;gap:7px!important}
-#root .manager-layout .workspace .compact-filters>button.diva-picker-trigger{grid-column:auto!important;min-width:0!important}
-body:has(#root .manager-layout) .diva-option-dialog{background:#FFFFFF!important;color:#171717!important;border:1px solid #C9CDD2!important;box-shadow:0 12px 40px rgba(0,0,0,.16)!important;color-scheme:light}
-body:has(#root .manager-layout) .diva-option-dialog::backdrop{background:rgba(0,0,0,.32)}
-body:has(#root .manager-layout) .diva-option-head{border-color:#D2D5D9!important}
-body:has(#root .manager-layout) .diva-option-search{background:white!important;color:#171717!important;border:1px solid #C9CDD2!important}
-body:has(#root .manager-layout) .diva-option-row[aria-pressed=true]{background:#ECEDEF!important;color:#171717!important;border-color:#C9CDD2!important}
-body:has(#root .manager-layout) :is(.diva-option-tick,.diva-option-group){color:#52555A!important}
-body:has(#root .manager-layout) :is(.diva-option-row,.diva-option-close,.diva-option-search):focus-visible{outline:2px solid #52555A!important;outline-offset:1px!important}
-@media(min-width:761px){#root .manager-layout .workspace .kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}#root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd),#root .manager-layout .workspace #storageResults>.kpis>.metric-card:first-child:nth-last-child(3){grid-column:auto}}
-@media(max-width:350px){#root .manager-layout .workspace .compact-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}#root .manager-layout .workspace .compact-filters>button.diva-picker-trigger:last-of-type{grid-column:1/-1!important}#root .manager-layout .workspace .kpis>.metric-card{padding:11px!important}}
+body:has(#root :is(.layout,.benef-shell)){background:#F3F4F6!important;color:#171717!important;color-scheme:light}
+body:has(#root :is(.layout,.benef-shell))>header{background:rgba(255,255,255,.94)!important;color:#171717!important;border-bottom:1px solid #D2D5D9!important;box-shadow:none!important}
+body:has(#root :is(.layout,.benef-shell))>header strong{font-size:15px!important;letter-spacing:.055em!important}
+body:has(#root :is(.layout,.benef-shell))>header small{color:#606268!important;font-size:11px!important}
+body:has(#root :is(.layout,.benef-shell))>header #logout{border:1px solid #C9CDD2!important;background:#fff!important;color:#171717!important;border-radius:10px!important;font-size:12px!important}
+#root :is(.layout,.benef-shell){--d-ink:#171717;--d-muted:#606268;--d-line:#D2D5D9;--d-panel:#FFFFFF;--d-soft:#F3F4F6;--d-gold:#171717;--d-accent:#E8EAED;--d-green:#171717;--d-red:#171717;--d-radius:14px;color:#171717}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card){background:transparent!important;color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>h1{font-size:26px!important;font-weight:750!important;margin:2px 0 14px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>p.muted{font-size:12px!important;color:#606268!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.card,.wo-list,.manager-more-list){background:#FFFFFF!important;border:1px solid #D2D5D9!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.wo-editor,.wo-person-actions,.bf-controls,.today-chip,.profile-edit,.wo-roster-head,.wo-stock-preview,.smart-work,.totalbar,.cf-confirm,#attendanceCount){background:#F5F6F7!important;border-color:#D2D5D9!important;color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.charttrack,.chartfill,.chartfill.live,.chartfill.legacy,.chartfill.verified,.chartfill.archive){border-radius:999px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .charttrack{background:#E1E3E6!important;height:5px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.chartfill,.chartfill.live,.chartfill.legacy,.chartfill.verified,.chartfill.archive){background:#383A3E!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.muted,.help,.smallnote,.wo-meta,.wo-status,.kpi-note,.wo-nav-text small,.wo-person-number,.wo-counts small,.statuschip,.order-head .wo-stock-id){color:#606268!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.diva-picker-trigger{background:#FFFFFF!important;border:1px solid #C9CDD2!important;color:#171717!important;border-radius:10px!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.diva-picker-trigger{font-size:13px!important;font-weight:550!important;padding:9px 11px!important;min-height:46px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.diva-picker-chevron,.accordion-chevron,.wo-chevron,.wo-person-caret){color:#66696E!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.accordion-icon,.metric-icon){background:transparent!important;color:#4D5055!important;box-shadow:none!important;border:0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .ui-icon,#root :is(.layout,.benef-shell) .sidebar .ui-icon{color:inherit!important;stroke:currentColor!important;filter:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button[type=submit],button.wo-save,button.wo-complete){background:#171717!important;color:#FFFFFF!important;border-color:#171717!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(button[type=submit],button.wo-save,button.wo-complete):disabled{background:#E9EAEC!important;color:#696C71!important;border-color:#D2D5D9!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true].present{background:#171717!important;color:#FFFFFF!important;border-color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attbuttons button[aria-pressed=true].absent{background:#E2E4E7!important;color:#171717!important;border-color:#85898F!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(.saved-label,.attendance-alumni-tag,.wo-done,.wo-pending,.wo-available b){color:#171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .attendance-alumni-tag{background:#ECEDEF!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) :is(input,select,textarea,button,summary,a):focus-visible{outline:2px solid #52555A!important;outline-offset:2px!important}
+#root :is(.layout,.benef-shell) .sidebar{background:#FFFFFF!important;border-color:#D2D5D9!important;box-shadow:0 -2px 10px rgba(0,0,0,.035)!important}
+#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button{background:transparent!important;color:#66696E!important;box-shadow:none!important}
+#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button.active{background:#ECEDEF!important;color:#171717!important;box-shadow:none!important;border-radius:12px!important}
+#root :is(.layout,.benef-shell) .sidebar .navgroup:not(.secondarynav)>button.active .ui-icon{color:#171717!important;stroke:currentColor!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 14px!important;align-items:stretch}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card{position:relative;display:flex;flex-direction:column;gap:4px!important;min-height:105px!important;padding:13px!important;margin:0!important;border:1px solid #C9CDD2!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(241,242,244,.88))!important;box-shadow:0 1px 2px rgba(25,29,35,.045),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card h2{font-size:12px!important;font-weight:600!important;color:#55585E!important;line-height:1.3!important;margin:0 20px 2px 0!important;max-width:none!important;min-height:0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .kpi{font-size:26px!important;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#171717!important;line-height:1.2!important;font-weight:730!important;margin:3px 0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .kpi-note{font-size:11px!important;line-height:1.35!important;margin:0!important;font-weight:450!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .metric-icon{width:20px!important;height:20px!important;top:12px!important;right:11px!important;color:#66696E!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .metric-icon .ui-icon{width:16px!important;height:16px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd){grid-column:1/-1}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:first-child:nth-last-child(3){grid-column:1/-1;min-height:90px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:last-child:nth-child(3){grid-column:auto}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:not(:first-child){min-height:88px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .storage-order{border:1px solid #D2D5D9!important;border-radius:13px!important;background:#FFFFFF!important;padding:12px!important;margin:0 0 10px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px!important;margin:0 0 5px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-head strong{font-size:14px!important;line-height:1.35!important;overflow-wrap:anywhere}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-head .wo-stock-id{margin-left:0;font-size:11px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .storage-order>p.help{margin:3px 0 10px!important;font-size:11px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-counts{gap:7px!important;margin:8px 0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-counts span{font-size:11px!important;color:#606268!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults .order-counts strong{font-size:18px!important;color:#171717!important;font-variant-numeric:tabular-nums}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .storage-assignment{margin:10px 0 0!important;border:1px solid #C9CDD2!important;border-radius:10px!important;background:#FFFFFF!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) details>summary.accordion-summary::after{content:none!important;display:none!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .storage-assignment>summary.accordion-summary{padding:8px 10px!important;gap:8px!important;min-height:48px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .storage-assignment .accordion-title{font-size:13px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .work-add>summary{color:#171717!important;background:#F5F6F7!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters{grid-template-columns:minmax(0,.8fr) minmax(0,.85fr) minmax(0,1.35fr)!important;gap:7px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters>button.diva-picker-trigger{grid-column:auto!important;min-width:0!important}
+body:has(#root :is(.layout,.benef-shell)) .diva-option-dialog{background:#FFFFFF!important;color:#171717!important;border:1px solid #C9CDD2!important;box-shadow:0 12px 40px rgba(0,0,0,.16)!important;color-scheme:light}
+body:has(#root :is(.layout,.benef-shell)) .diva-option-dialog::backdrop{background:rgba(0,0,0,.32)}
+body:has(#root :is(.layout,.benef-shell)) .diva-option-head{border-color:#D2D5D9!important}
+body:has(#root :is(.layout,.benef-shell)) .diva-option-search{background:white!important;color:#171717!important;border:1px solid #C9CDD2!important}
+body:has(#root :is(.layout,.benef-shell)) .diva-option-row[aria-pressed=true]{background:#ECEDEF!important;color:#171717!important;border-color:#C9CDD2!important}
+body:has(#root :is(.layout,.benef-shell)) :is(.diva-option-tick,.diva-option-group){color:#52555A!important}
+body:has(#root :is(.layout,.benef-shell)) :is(.diva-option-row,.diva-option-close,.diva-option-search):focus-visible{outline:2px solid #52555A!important;outline-offset:1px!important}
+@media(min-width:761px){#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd),#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:first-child:nth-last-child(3){grid-column:auto}}
+@media(max-width:350px){#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters>button.diva-picker-trigger:last-of-type{grid-column:1/-1!important}#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card{padding:11px!important}}
 
 /* Compact monochrome controls. Content drives height; no oversized KPI tiles. */
-#root .manager-layout .workspace>h1{margin:0 0 10px!important;font-size:24px!important}
-#root .manager-layout .workspace>p.muted{margin:0 0 2px!important}
-#root .manager-layout .workspace .compact-filters{margin:0 0 10px!important;gap:6px!important}
-#root .manager-layout .workspace button.diva-picker-trigger{position:relative;min-height:44px!important;gap:5px!important;padding:7px 10px!important;border-radius:9px!important;font-size:13px!important;line-height:1.25!important;font-weight:550!important;text-align:left!important}
-#root .manager-layout .workspace .diva-picker-trigger .diva-picker-chevron{display:block!important;width:14px!important;height:14px!important;flex:0 0 14px!important;position:relative;font-size:0!important;line-height:0!important;color:#52555A!important}
-#root .manager-layout .workspace .diva-picker-trigger .diva-picker-chevron::before{content:'';position:absolute;left:4px;top:3px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);box-sizing:border-box}
-#root .manager-layout .workspace .diva-picker-trigger[aria-invalid=true]{border-color:#171717!important;outline:2px solid #171717!important}
-#root .manager-layout .workspace .kpis{gap:8px!important;margin-bottom:10px!important}
-#root .manager-layout .workspace .kpis>.metric-card{display:flex!important;min-height:0!important;height:auto!important;gap:2px!important;padding:10px 12px!important;border-radius:12px!important;justify-content:flex-start!important}
-#root .manager-layout .workspace .kpis>.metric-card h2{font-size:12px!important;line-height:1.3!important;margin:0 18px 0 0!important;min-height:0!important}
-#root .manager-layout .workspace .kpis>.metric-card .kpi{font-size:24px!important;line-height:1.12!important;margin:3px 0 2px!important;font-weight:720!important}
-#root .manager-layout .workspace .kpis>.metric-card .kpi-note{font-size:11px!important;line-height:1.3!important;margin:0!important;min-height:0!important}
-#root .manager-layout .workspace .kpis>.metric-card .metric-icon{right:10px!important;top:9px!important;width:17px!important;height:17px!important}
-#root .manager-layout .workspace .kpis>.metric-card .metric-icon .ui-icon{width:15px!important;height:15px!important}
-#root .manager-layout .workspace #storageResults>.kpis>.metric-card:first-child:nth-last-child(3),#root .manager-layout .workspace #storageResults>.kpis>.metric-card:not(:first-child){min-height:0!important}
-#root .manager-layout [data-manager-screen=Dashboard] #adminMetrics>.quick{display:none!important}
-#root .manager-layout [data-manager-screen=Attendance] .workspace{min-width:0}
-#root .manager-layout [data-manager-screen=Attendance] .attendance-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:0 0 8px!important}
-#root .manager-layout [data-manager-screen=Attendance] .today-chip{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;background:transparent!important;border:0!important;padding:0!important;gap:8px!important;margin:0!important;min-height:0!important}
-#root .manager-layout [data-manager-screen=Attendance] .today-chip>label{flex:0 0 auto;margin:0!important;font-size:12px!important}
-#root .manager-layout [data-manager-screen=Attendance] .today-chip>#managerAttendanceDate{flex:1 1 auto;min-width:0!important;width:100%!important;max-width:100%!important;min-height:44px!important;padding:7px 9px!important;font-size:16px!important;font-variant-numeric:tabular-nums}
-#root .manager-layout [data-manager-screen=Attendance] .attendance-roster-size{justify-content:flex-start!important;flex-wrap:wrap!important;gap:4px 8px!important;line-height:1.35!important}
-#root .manager-layout [data-manager-screen=Attendance] .attendance-roster-size strong{font-size:13px!important}
-#root .manager-layout [data-manager-screen=Attendance] .attendance-roster-size span{font-size:11px!important}
-#root .manager-layout [data-manager-screen=Attendance] .bf-controls{background:transparent!important;border:0!important;padding:0!important;gap:6px!important;margin:8px 0!important}
-#root .manager-layout [data-manager-screen=Attendance] .bf-controls label{font-size:11px!important;gap:3px!important}
-#root .manager-layout [data-manager-screen=Attendance] label[for=attSearch]{font-size:12px!important;margin:8px 0 4px!important}
-#root .manager-layout [data-manager-screen=Attendance] #attSearch{min-height:44px!important;margin:0!important;padding:8px 10px!important}
-#root .manager-layout [data-manager-screen=Attendance] .smart-attendance-filter{min-height:40px!important;margin:3px 0!important;font-size:12px!important;line-height:1.3!important}
-#root .manager-layout [data-manager-screen=Attendance] #markall{min-height:44px!important;margin:3px 0!important;padding:7px 10px!important;font-size:12px!important}
-#root .manager-layout [data-manager-screen=Attendance] #attendanceCount{margin:7px 0!important;padding:8px 10px!important;font-size:12px!important;line-height:1.35!important;font-weight:600!important}
-#root .manager-layout [data-manager-screen=Attendance] .attrow{padding:7px 0!important}
-#root .manager-layout [data-manager-screen=Attendance] .attbuttons button{min-height:44px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>h1{margin:0 0 10px!important;font-size:24px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card)>p.muted{margin:0 0 2px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .compact-filters{margin:0 0 10px!important;gap:6px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) button.diva-picker-trigger{position:relative;min-height:44px!important;gap:5px!important;padding:7px 10px!important;border-radius:9px!important;font-size:13px!important;line-height:1.25!important;font-weight:550!important;text-align:left!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .diva-picker-trigger .diva-picker-chevron{display:block!important;width:14px!important;height:14px!important;flex:0 0 14px!important;position:relative;font-size:0!important;line-height:0!important;color:#52555A!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .diva-picker-trigger .diva-picker-chevron::before{content:'';position:absolute;left:4px;top:3px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);box-sizing:border-box}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .diva-picker-trigger[aria-invalid=true]{border-color:#171717!important;outline:2px solid #171717!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis{gap:8px!important;margin-bottom:10px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card{display:flex!important;min-height:0!important;height:auto!important;gap:2px!important;padding:10px 12px!important;border-radius:12px!important;justify-content:flex-start!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card h2{font-size:12px!important;line-height:1.3!important;margin:0 18px 0 0!important;min-height:0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .kpi{font-size:24px!important;line-height:1.12!important;margin:3px 0 2px!important;font-weight:720!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .kpi-note{font-size:11px!important;line-height:1.3!important;margin:0!important;min-height:0!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .metric-icon{right:10px!important;top:9px!important;width:17px!important;height:17px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card .metric-icon .ui-icon{width:15px!important;height:15px!important}
+#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:first-child:nth-last-child(3),#root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:not(:first-child){min-height:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Dashboard] #adminMetrics>.quick{display:none!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] :is(.workspace,.benef-card){min-width:0}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attendance-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:0 0 8px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .today-chip{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;background:transparent!important;border:0!important;padding:0!important;gap:8px!important;margin:0!important;min-height:0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .today-chip>label{flex:0 0 auto;margin:0!important;font-size:12px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .today-chip>#managerAttendanceDate{flex:1 1 auto;min-width:0!important;width:100%!important;max-width:100%!important;min-height:44px!important;padding:7px 9px!important;font-size:16px!important;font-variant-numeric:tabular-nums}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attendance-roster-size{justify-content:flex-start!important;flex-wrap:wrap!important;gap:4px 8px!important;line-height:1.35!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attendance-roster-size strong{font-size:13px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attendance-roster-size span{font-size:11px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .bf-controls{background:transparent!important;border:0!important;padding:0!important;gap:6px!important;margin:8px 0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .bf-controls label{font-size:11px!important;gap:3px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] label[for=attSearch]{font-size:12px!important;margin:8px 0 4px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] #attSearch{min-height:44px!important;margin:0!important;padding:8px 10px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .smart-attendance-filter{min-height:40px!important;margin:3px 0!important;font-size:12px!important;line-height:1.3!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] #markall{min-height:44px!important;margin:3px 0!important;padding:7px 10px!important;font-size:12px!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] #attendanceCount{margin:7px 0!important;padding:8px 10px!important;font-size:12px!important;line-height:1.35!important;font-weight:600!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attrow{padding:7px 0!important}
+#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .attbuttons button{min-height:44px!important}
 @media(max-width:760px){
- #root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px!important}
- #root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd) h2{grid-column:1;grid-row:1;margin:0!important}
- #root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd) .kpi{grid-column:2;grid-row:1/span 2;margin:0!important;text-align:right}
- #root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd) .kpi-note{grid-column:1;grid-row:2}
- #root .manager-layout .workspace .kpis>.metric-card:last-child:nth-child(odd) .metric-icon{display:none!important}
- #root .manager-layout .workspace #storageResults>.kpis>.metric-card:last-child:nth-child(3){display:flex!important}
- #root .manager-layout .workspace #storageResults>.kpis>.metric-card:last-child:nth-child(3) .metric-icon{display:grid!important}
- #root .manager-layout [data-manager-screen=Attendance]>.card{padding:10px!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd) h2{grid-column:1;grid-row:1;margin:0!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd) .kpi{grid-column:2;grid-row:1/span 2;margin:0!important;text-align:right}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd) .kpi-note{grid-column:1;grid-row:2}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) .kpis>.metric-card:last-child:nth-child(odd) .metric-icon{display:none!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:last-child:nth-child(3){display:flex!important}
+ #root :is(.layout,.benef-shell) :is(.workspace,.benef-card) #storageResults>.kpis>.metric-card:last-child:nth-child(3) .metric-icon{display:grid!important}
+ #root :is(.layout,.benef-shell) [data-manager-screen=Attendance]>.card{padding:10px!important}
 }
-@media(max-width:350px){#root .manager-layout [data-manager-screen=Attendance] .today-chip:has(#managerAttendanceDate){flex-direction:column!important;align-items:stretch!important;gap:3px!important}}
+@media(max-width:350px){#root :is(.layout,.benef-shell) [data-manager-screen=Attendance] .today-chip:has(#managerAttendanceDate){flex-direction:column!important;align-items:stretch!important;gap:3px!important}}
