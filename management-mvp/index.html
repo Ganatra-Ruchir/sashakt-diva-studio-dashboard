@@ -150,7 +150,58 @@ body:has(#logout:not([hidden])) .public-app-info{display:none!important}</style>
 #root .manager-layout .workspace>h1{font-size:24px!important;margin-bottom:12px!important}
 }
 @media(prefers-reduced-motion:reduce){#root .manager-layout *{scroll-behavior:auto!important}}
-#root .manager-layout .workspace{animation:none!important;opacity:1!important;transform:none!important}#root .manager-layout .cf-guide{display:none!important}#root .manager-layout .wo-native-hidden{display:none!important}#root .manager-layout .wo-panel[aria-busy=true] .wo-status{color:#554c39}#root .manager-layout .manager-activity-form article{padding:10px 0;border-bottom:1px solid #dedbd2}#root .manager-layout .manager-activity-form article p{margin:4px 0}#root .manager-layout .workspace:has(#addWork) .smart-work{margin-top:8px}</style><link rel="stylesheet" href="/manager-design.css"><link rel="stylesheet" href="/login-design.css"><link rel="stylesheet" href="/purpose-selectors.css"></head><body><header><div><strong>DIVA ERP</strong><small>Project Sashakt · Livelihood management</small></div><button id="logout" hidden>Sign out</button></header><main><section class="card public-app-info" aria-labelledby="public-app-title" style="max-width:760px;margin:12px auto 18px;text-align:left"><h1 id="public-app-title">Diva ERP</h1><p>Elixir Foundation's studio management and reporting application for authorized personnel. Staff record attendance, allocate work, track completed work and income, and maintain operational reports for Diva Studio and Salon.</p><p>Google Sheets supports designated reporting workbooks, Gmail supports approved daily report delivery and sent-message verification, and Google Drive supports planned private encrypted backups. These direct integrations are pending production authorization and testing.</p><p>Diva ERP is not an image-generation service and does not use Google APIs for AI-generated non-consensual intimate imagery, advertising or generalized AI training.</p><p><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></p><small>Application information is public. Operational records require authorized sign-in.</small></section><div id="message" role="status" aria-live="polite" aria-atomic="true"></div><div id="root"></div></main><footer>Elixir Foundation · Project Sashakt<br><span>Diva ERP supports authorized attendance, work allocation, income reporting and studio administration.</span><br><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></footer><script>
+#root .manager-layout .workspace{animation:none!important;opacity:1!important;transform:none!important}#root .manager-layout .cf-guide{display:none!important}#root .manager-layout .wo-native-hidden{display:none!important}#root .manager-layout .wo-panel[aria-busy=true] .wo-status{color:#554c39}#root .manager-layout .manager-activity-form article{padding:10px 0;border-bottom:1px solid #dedbd2}#root .manager-layout .manager-activity-form article p{margin:4px 0}#root .manager-layout .workspace:has(#addWork) .smart-work{margin-top:8px}</style><link rel="stylesheet" href="/manager-design.css"><link rel="stylesheet" href="/login-design.css"><link rel="stylesheet" href="/purpose-selectors.css"><style>
+/* The embedded dashboard owns scrolling. Fit its frame between the app bars. */
+body:has(#impactFrame){
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  height:100dvh;
+  margin:0;
+}
+body:has(#impactFrame)>main{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  padding-bottom:0;
+}
+main:has(#impactFrame) #message:empty{display:none}
+main:has(#impactFrame) #root{flex:1;min-height:0}
+#root .layout:has(#impactFrame){
+  height:100%;
+  grid-template-rows:minmax(0,1fr);
+  align-items:stretch;
+}
+#root .layout .workspace:has(#impactFrame){
+  margin:0;
+  max-width:none;
+  min-height:0;
+}
+#root .layout .workspace #impactFrame{height:100%;min-height:0;width:100%}
+body:has(#impactFrame)>footer{padding:6px 12px}
+body:has(#impactFrame)>footer :is(br,span){display:none}
+body:has(#impactFrame)>footer a:first-of-type{margin-left:12px}
+@media(min-width:761px){
+  #root :is(.admin-layout,.owner-layout):has(#impactFrame){
+    grid-template-columns:clamp(168px,13vw,210px) minmax(0,1fr);
+    gap:clamp(16px,1.2vw,24px);
+  }
+  #root .layout:has(#impactFrame) .sidebar{
+    position:static;
+    align-self:start;
+    max-height:100%;
+    overflow-y:auto;
+  }
+}
+@media(max-width:760px){
+  #root .layout:has(#impactFrame){padding-bottom:0}
+  #root .layout .workspace:has(#impactFrame){height:100%}
+  body:has(#impactFrame)>footer{
+    font-size:0;
+    padding:4px 6px calc(72px + env(safe-area-inset-bottom,0px));
+  }
+  body:has(#impactFrame)>footer a{font-size:11px;margin:0 6px}
+}
+</style></head><body><header><div><strong>DIVA ERP</strong><small>Project Sashakt · Livelihood management</small></div><button id="logout" hidden>Sign out</button></header><main><section class="card public-app-info" aria-labelledby="public-app-title" style="max-width:760px;margin:12px auto 18px;text-align:left"><h1 id="public-app-title">Diva ERP</h1><p>Elixir Foundation's studio management and reporting application for authorized personnel. Staff record attendance, allocate work, track completed work and income, and maintain operational reports for Diva Studio and Salon.</p><p>Google Sheets supports designated reporting workbooks, Gmail supports approved daily report delivery and sent-message verification, and Google Drive supports planned private encrypted backups. These direct integrations are pending production authorization and testing.</p><p>Diva ERP is not an image-generation service and does not use Google APIs for AI-generated non-consensual intimate imagery, advertising or generalized AI training.</p><p><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></p><small>Application information is public. Operational records require authorized sign-in.</small></section><div id="message" role="status" aria-live="polite" aria-atomic="true"></div><div id="root"></div></main><footer>Elixir Foundation · Project Sashakt<br><span>Diva ERP supports authorized attendance, work allocation, income reporting and studio administration.</span><br><a href="/about.html">About Diva ERP</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of service</a></footer><script>
 const root=document.querySelector('#root'),msg=document.querySelector('#message'),logout=document.querySelector('#logout');
 let user=null,data={},page='Dashboard',reportState=null,reportSequence=0,managerMonth='',managerBatch='',managerSeq=0,attendanceDate='',attendanceBatch='',attendanceStudio='',incomeDate='',adminMonth='',adminStudio='',adminBatch='',adminDemo=false,adminSeq=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -475,7 +526,7 @@ const pages=owner?ownerGroups.flat():user.role==='admin'?adminGroups.flat():[...
 const managerNavActive=p=>p===page||(p==='More'&&secondary.includes(page));
 const nav=p=>'<button type="button" class="'+((owner?ownerGroup[0]===p:user.role==='admin'?adminGroup[0]===p:managerNavActive(p))?'active':'')+'" data-page="'+p+'" '+((owner?ownerGroup[0]===p:user.role==='admin'?adminGroup[0]===p:managerNavActive(p))?'aria-current="'+(p===page?'page':'location')+'"':'')+'>'+uiIcon(({Dashboard:'chart',Studios:'building',Managers:'people','Master data':'people',Accounts:'people',History:'history',Orders:'box',Storage:'box',Tasks:'box',Attendance:'calendar',Reports:'download',Settings:'settings',More:'settings'})[p]||'chart')+'<span>'+esc(owner?ownerNav[p]:user.role==='admin'?adminNav[p]:manager&&p==='Tasks'?'Work':manager&&p==='Dashboard'?'Home':labels[p])+'</span></button>';
 const location=benef?(data.profile?.name||''):a?'All studios':(data.studios||[]).find(s=>String(s.id)===String(user.studio_id))?.name||'Assigned studio';
-let html='<div class="layout '+(owner?'owner-layout':manager?'manager-layout':'admin-layout')+'"><aside class="sidebar"><div class="navlabel">'+(owner?'MANAGEMENT':'DAILY WORK')+'</div><div class="navgroup" role="navigation" aria-label="Main navigation">'+primary.map(nav).join('')+'</div>'+(secondary.length&&!manager?'<div class="navlabel">MORE</div><div class="navgroup secondarynav">'+secondary.map(nav).join('')+'</div><select class="mobile-more" id="moreNav" aria-label="More options"><option value="">More options</option>'+secondary.map(p=>'<option value="'+p+'" '+(p===page?'selected':'')+'>'+esc(labels[p])+'</option>').join('')+'</select>':'')+'<div class="profile">'+(manager?profileAvatar(data.manager_profile?.profile_photo,data.manager_profile?.display_name||user.username):'')+'<strong>'+esc(manager?(data.manager_profile?.display_name||user.username):user.username)+'</strong>'+esc(roleName(user.role))+'</div></aside><section class="workspace" '+(manager?'data-manager-screen="'+esc(page)+'"':'')+'><p class="muted">'+esc(location)+' · '+esc(roleName(user.role))+'</p><h1>'+esc(manager&&page==='Tasks'?'Work':manager&&page==='Dashboard'?'Home':(user.role==='admin'||owner)&&page==='Dashboard'?'Design Studio Impact Dashboard':user.role==='admin'&&adminNav[page]?adminNav[page]:!manager&&page==='History'?'Work records':labels[page])+'</h1>'+(page!=='Studios'&&page!=='Managers'&&(owner?ownerGroup:user.role==='admin'?adminGroup:[]).length>1?'<nav class="owner-tabs" aria-label="Section pages">'+(owner?ownerGroup:adminGroup).map(p=>'<button type="button" data-page="'+p+'" class="'+(page===p?'selected':'')+'" '+(page===p?'aria-current="page"':'')+'>'+esc(p==='History'?'Completed work':p==='Master data'?'Beneficiaries':labels[p])+'</button>').join('')+'</nav>':'');
+let html='<div class="layout '+(owner?'owner-layout':manager?'manager-layout':'admin-layout')+'"><aside class="sidebar"><div class="navlabel">'+(owner?'MANAGEMENT':'DAILY WORK')+'</div><div class="navgroup" role="navigation" aria-label="Main navigation">'+primary.map(nav).join('')+'</div>'+(secondary.length&&!manager?'<div class="navlabel">MORE</div><div class="navgroup secondarynav">'+secondary.map(nav).join('')+'</div><select class="mobile-more" id="moreNav" aria-label="More options"><option value="">More options</option>'+secondary.map(p=>'<option value="'+p+'" '+(p===page?'selected':'')+'>'+esc(labels[p])+'</option>').join('')+'</select>':'')+'<div class="profile">'+(manager?profileAvatar(data.manager_profile?.profile_photo,data.manager_profile?.display_name||user.username):'')+'<strong>'+esc(manager?(data.manager_profile?.display_name||user.username):user.username)+'</strong>'+esc(roleName(user.role))+'</div></aside><section class="workspace" '+(manager?'data-manager-screen="'+esc(page)+'"':'')+'>'+(a&&page==='Dashboard'?'':'<p class="muted">'+esc(location)+' · '+esc(roleName(user.role))+'</p><h1>'+esc(manager&&page==='Tasks'?'Work':manager&&page==='Dashboard'?'Home':user.role==='admin'&&adminNav[page]?adminNav[page]:!manager&&page==='History'?'Work records':labels[page])+'</h1>')+(page!=='Studios'&&page!=='Managers'&&(owner?ownerGroup:user.role==='admin'?adminGroup:[]).length>1?'<nav class="owner-tabs" aria-label="Section pages">'+(owner?ownerGroup:adminGroup).map(p=>'<button type="button" data-page="'+p+'" class="'+(page===p?'selected':'')+'" '+(page===p?'aria-current="page"':'')+'>'+esc(p==='History'?'Completed work':p==='Master data'?'Beneficiaries':labels[p])+'</button>').join('')+'</nav>':'');
 adminDemo=false;const ben=(data.beneficiaries||[]).filter(b=>b.active&&!String(b.code).startsWith('DEMO-')),bl=opts(ben.map(b=>({...b,name:b.name+' · '+b.code})));
 
 if(owner&&(page==='Owner performance'||page==='Reports')){
