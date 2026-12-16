@@ -8,7 +8,7 @@ const {verifiedConnectionString}=require('./db-config.js');
 const int=(v,d,min,max)=>{const n=Number.parseInt(v??'',10);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
 function settings(){
  return {
-  max:int(process.env.DB_POOL_MAX,10,1,50),
+  max:int(process.env.DB_POOL_MAX,2,1,10),
   connectionTimeoutMillis:int(process.env.DB_CONNECT_TIMEOUT_MS,5000,1000,30000),
   statementMs:int(process.env.DB_STATEMENT_TIMEOUT_MS,12000,1000,600000),
   lockMs:int(process.env.DB_LOCK_TIMEOUT_MS,5000,500,60000),
