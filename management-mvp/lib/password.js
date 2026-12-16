@@ -49,5 +49,7 @@ function validNew(password,label='Password'){
  return pw;
 }
 // Database check for legacy bcrypt hashes; q is a query function (sql, params).
+// Preserve rollback compatibility until a dual-format production baseline is verified.
+const hashForRelease=async(q,password)=>{if(String(password).includes('\u0000')||Buffer.byteLength(String(password),'utf8')>72){const e=new Error('Password must not exceed 72 UTF-8 bytes or contain a NUL character');e.status=400;throw e}return (await q("SELECT crypt($1,gen_salt('bf',12)) AS hash",[password])).rows[0].hash};
 const legacyCheck=q=>async(password,stored)=>(await q('SELECT crypt($1,$2::text)=$2::text AS ok',[password,stored])).rows[0]?.ok===true;
-module.exports={hashPassword,verify,verifyScrypt,isScrypt,isLegacyBcrypt,needsRehash,burn,validNew,legacyCheck,CURRENT};
+module.exports={hashForRelease,hashPassword,verify,verifyScrypt,isScrypt,isLegacyBcrypt,needsRehash,burn,validNew,legacyCheck,CURRENT};
