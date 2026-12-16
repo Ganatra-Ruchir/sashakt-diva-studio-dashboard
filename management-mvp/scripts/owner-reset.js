@@ -22,17 +22,16 @@ async function main(){
   // 20 random characters from an unambiguous alphabet (about 115 bits).
   const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
   const temporary=Array.from(crypto.randomBytes(20),x=>alphabet[x%alphabet.length]).join('');
-  const hash=await passwords.hashPassword(temporary);
   const c=new Client({connectionString:verifiedConnectionString(),connectionTimeoutMillis:10000});
   await c.connect();
   try{
     await c.query('BEGIN');
     const r=await c.query("SELECT id FROM app_users WHERE lower(username)=$1 AND role='owner' AND active FOR UPDATE",[username]);
     if(r.rowCount!==1)throw new Error('No active owner account with that username.');
-    const id=r.rows[0].id;
+    const id=r.rows[0].id;const hash=await passwords.hashForRelease((s,p)=>c.query(s,p),temporary);
     await c.query('UPDATE app_users SET password_hash=$1,must_change_password=true WHERE id=$2',[hash,id]);
     await c.query('DELETE FROM sessions WHERE user_id=$1',[id]);
-    await c.query("DELETE FROM login_attempts WHERE username=$1 OR username LIKE $2",[username,'%u:'+username]);
+    await c.query("DELETE FROM login_attempts WHERE username=$1 OR username=$2 OR right(username,length($3))=$3",[username,'fail:u:'+username,'|u:'+username]);
     await c.query('INSERT INTO audit_log(actor_id,action,entity,entity_id,new_value) VALUES(NULL,$1,$2,$3,$4::jsonb)',['owner_reset_offline','app_users',String(id),JSON.stringify({username,reason,host:require('os').hostname()})]);
     await c.query('COMMIT');
     console.log('\nPassword reset for owner "'+username+'".');
