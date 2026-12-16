@@ -56,8 +56,8 @@ async function run(c,a,b){
  }else{
   const username=field(b.username,100),name=field(b.display_name,200);if(!/^[A-Za-z0-9_.@-]+$/.test(username))fail(400,'Invalid login ID');
   const password=String(b.password||'');
-  if(create)saved=(await c.query("INSERT INTO app_users(username,display_name,studio_id,role,active,password_hash,must_change_password) VALUES($1,$2,$3,'manager',$4,$5,true) RETURNING "+M,[username,name,sid,active,await passwords.hashPassword(pass(password))])).rows[0];
-  else{const args=[username,name,sid,active,id];if(password){args.push(await passwords.hashPassword(pass(password)));saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4,password_hash=$6,must_change_password=true WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0]}else saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4 WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0];await c.query('DELETE FROM sessions WHERE user_id=$1',[id]);}
+  if(create)saved=(await c.query("INSERT INTO app_users(username,display_name,studio_id,role,active,password_hash,must_change_password) VALUES($1,$2,$3,'manager',$4,$5,true) RETURNING "+M,[username,name,sid,active,await passwords.hashForRelease((s,p)=>c.query(s,p),pass(password))])).rows[0];
+  else{const args=[username,name,sid,active,id];if(password){args.push(await passwords.hashForRelease((s,p)=>c.query(s,p),pass(password)));saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4,password_hash=$6,must_change_password=true WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0]}else saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4 WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0];await c.query('DELETE FROM sessions WHERE user_id=$1',[id]);}
  }
  await log(c,a,create?'roster_create':'roster_update',kind,saved.id,old,saved);return {ok:true,row:saved};
 }
