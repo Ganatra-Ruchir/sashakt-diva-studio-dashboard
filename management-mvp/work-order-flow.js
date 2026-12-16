@@ -97,9 +97,8 @@ function setupWork(){
       busy=true;complete.disabled=true;status.textContent='Saving completion…';
       let saved=0;
       try{
-       for(const t of pendingTasks){
-        await api('complete_work',{id:t.id,studio_id:t.studio_id,work_date:workDate,accepted:N(t.remaining),rejected:0,request_key:crypto.randomUUID()});saved++;
-       }
+       if(pendingTasks.length>100)throw Error('Choose a smaller group using the pending assignments list.');
+        await api('complete_work_batch',{studio_id:pendingTasks[0].studio_id,items:pendingTasks.map(t=>({id:t.id,work_date:workDate,accepted:N(t.remaining),rejected:0,request_key:crypto.randomUUID()}))});saved=pendingTasks.length;
        if(live()){const refreshed=await loadOrders();if(live()&&refreshed)status.textContent='All pending pieces marked complete. Earnings updated.';else if(live())status.textContent='Completion saved. Refresh before entering more work.'}
       }catch(e){
        if(live()){const refreshed=await loadOrders();if(live())status.textContent=(saved?'Some assignments saved. ':'Completion not confirmed. ')+(refreshed?'Check the refreshed pending balance before trying again.':'Refresh the page before trying again.')+' '+e.message;}
@@ -109,7 +108,7 @@ function setupWork(){
     roster.append(line);
    }
    if(!o.tasks.length){roster.hidden=true;rosterBox.append(E('p','No beneficiaries assigned yet.','help'))}
-   if(o.truncated)rosterBox.append(E('p','Showing the first 500 pending assignments for this order.','help'));
+   if(o.truncated){const more=btn('Load more assignments',async()=>{more.disabled=true;try{const r=await api('manager_tasks',{demo:false,studio_id:'',batch:'',order_id:o.id,page_size:500,page:o.nextPage||1});if(!d.isConnected)return;const known=new Set(o.tasks.map(t=>String(t.id)));o.tasks.push(...r.tasks.filter(t=>!known.has(String(t.id))));o.nextPage=(o.nextPage||1)+1;o.truncated=o.nextPage*500<N(r.total)&&r.tasks.length>0;renderRoster()}catch(e){more.disabled=false;status.textContent=e.message}});rosterBox.append(E('p','Showing '+fmt(o.tasks.length)+' assignments. Load more to see all records.','help'),more);}
    };
    if(stored>0){const assign=btn('+ Assign beneficiary',()=>allocation(null));assign.classList.add('wo-assign-person');content.append(assign,editor,dialog);}
    if(!o.source)content.append(E('p','No confirmed available stock for this order. Use the existing receipt in Storage to assign more pieces.','help'));
