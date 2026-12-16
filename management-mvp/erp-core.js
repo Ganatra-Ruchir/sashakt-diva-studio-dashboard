@@ -101,7 +101,7 @@ function bindPasswordRequests(){
        item.append(title,meta);
        if(row.status==='pending'){
          if(String(row.account_id)===String(user.id)){
-           const hint=document.createElement('p');hint.className='help';hint.textContent='Your own request requires another authorized owner or the designated system administrator.';item.append(hint);
+           const hint=document.createElement('p');hint.className='help';hint.textContent='Your own request requires two other active owners; otherwise use the designated administrator’s offline recovery procedure.';item.append(hint);
          }else{
            const buttons=document.createElement('div');buttons.className='quick';
            for(const decision of ['approve','reject']){
@@ -109,7 +109,7 @@ function bindPasswordRequests(){
              button.onclick=async()=>{
                if(busy)return;
                const verified=decision==='approve';
-               if(!confirm(verified?'Confirm you have verified this account holder using an independently known official channel. This will revoke their sessions and issue a temporary password.':'Reject this request?'))return;
+               if(!confirm(verified?'Confirm you have verified this account holder using an independently known official channel. This may record the first approval; sessions are revoked and a temporary password is issued only after all required approvals.':'Reject this request?'))return;
                busy=true;refresh.disabled=true;buttons.querySelectorAll('button').forEach(b=>b.disabled=true);secret.replaceChildren();secret.hidden=true;
                try{
                  const result=await api('password_reset_decide',{id:row.id,decision,verified});
