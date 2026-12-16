@@ -1,7 +1,7 @@
 ;(()=>{'use strict';
 const host=document.getElementById('root');if(!host)return;
 const ist=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const min=()=>{const d=new Date(ist()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-3);return d.toISOString().slice(0,10)};
+const min=()=>{const d=new Date(ist()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-2);return d.toISOString().slice(0,10)};
 const manager=()=>typeof user!=='undefined'&&user?.role==='manager'&&!user.must_change_password&&typeof page!=='undefined';
 const E=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 let saved=ist(),account=null;

@@ -1,8 +1,9 @@
 'use strict';
 const legacy=require('./index.js');
-const {Pool}=require('pg');
-const {verifiedConnectionString}=require('../lib/db-config.js');
-let pool;const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
+const {db}=require('../lib/db.js');
+const {sessionUser}=require('../lib/auth.js');
+const errors=require('../lib/errors.js');
+const passwords=require('../lib/password.js');
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const validId=v=>{const s=String(v??'');if(!/^[1-9]\d{0,14}$/.test(s))fail(400,'Invalid record ID');return s};
 const field=(v,max,required=true)=>{const s=String(v??'').trim();if((required&&!s)||s.length>max)fail(400,'Invalid or missing field');return s};
@@ -13,11 +14,7 @@ const B='id,code,name,studio_id,batch,partner,category,active';
 const M='id,username,display_name,studio_id,active,role,must_change_password';
 const handler=typeof legacy==='function'?legacy:legacy.default;
 async function authenticate(req){
- if(typeof handler!=='function')fail(503,'Authentication service unavailable');
- let payload,status=200;const headers={};const capture={statusCode:200,status(n){this.statusCode=n;status=n;return this},setHeader(k,v){headers[String(k).toLowerCase()]=v;return this},getHeader(k){return headers[String(k).toLowerCase()]},removeHeader(k){delete headers[String(k).toLowerCase()]},json(v){payload=v;return this},send(v){payload=typeof v==='string'?JSON.parse(v):v;return this},end(v){if(v)payload=typeof v==='string'?JSON.parse(v):v;return this}};
- // The existing API validates the same browser session; never trust role/actor from request data.
- await handler({method:'POST',headers:req.headers,cookies:req.cookies,body:{action:'bootstrap'},query:{},url:'/api'},capture);
- if(status>=400||capture.statusCode>=400||!payload?.user)fail(401,'Sign in again.');
+ const payload={user:await sessionUser(req)};
  if(!authRole(payload.user))fail(403,'Only an administrator or website owner can manage the roster.');
  return payload.user;
 }
@@ -59,8 +56,8 @@ async function run(c,a,b){
  }else{
   const username=field(b.username,100),name=field(b.display_name,200);if(!/^[A-Za-z0-9_.@-]+$/.test(username))fail(400,'Invalid login ID');
   const password=String(b.password||'');
-  if(create)saved=(await c.query("INSERT INTO app_users(username,display_name,studio_id,role,active,password_hash,must_change_password) VALUES($1,$2,$3,'manager',$4,crypt($5,gen_salt('bf',12)),true) RETURNING "+M,[username,name,sid,active,pass(password)])).rows[0];
-  else{const args=[username,name,sid,active,id];if(password){args.push(pass(password));saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4,password_hash=crypt($6,gen_salt('bf',12)),must_change_password=true WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0]}else saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4 WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0];await c.query('DELETE FROM sessions WHERE user_id=$1',[id]);}
+  if(create)saved=(await c.query("INSERT INTO app_users(username,display_name,studio_id,role,active,password_hash,must_change_password) VALUES($1,$2,$3,'manager',$4,$5,true) RETURNING "+M,[username,name,sid,active,await passwords.hashPassword(pass(password))])).rows[0];
+  else{const args=[username,name,sid,active,id];if(password){args.push(await passwords.hashPassword(pass(password)));saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4,password_hash=$6,must_change_password=true WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0]}else saved=(await c.query("UPDATE app_users SET username=$1,display_name=$2,studio_id=$3,active=$4 WHERE id=$5 AND role='manager' RETURNING "+M,args)).rows[0];await c.query('DELETE FROM sessions WHERE user_id=$1',[id]);}
  }
  await log(c,a,create?'roster_create':'roster_update',kind,saved.id,old,saved);return {ok:true,row:saved};
 }
@@ -72,5 +69,5 @@ module.exports=async function(req,res){
   if(!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json'))fail(415,'Use JSON');
   const b=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!b||typeof b!=='object'||Array.isArray(b))fail(400,'Invalid request');
   const u=await authenticate(req);c=await db().connect();await c.query('BEGIN');const a=await actor(c,u);const result=await run(c,a,b);await c.query('COMMIT');return res.status(200).json(result);
- }catch(e){if(c)try{await c.query('ROLLBACK')}catch{}const status=e.code==='23503'?409:e.code==='23505'?409:e.status||500;const message=e.code==='23503'?'Linked work or audit records exist. Deactivate instead of deleting or moving the record.':e.code==='23505'?'That code or login ID is already registered.':status>=500?'Unable to complete roster request.':e.message;return res.status(status).json({error:message})}finally{c?.release()}
+ }catch(e){if(c)try{await c.query('ROLLBACK')}catch{}const k=errors.classify(e),status=e.code==='23503'?409:e.code==='23505'?409:k.status;errors.log(req,'roster',e,status);if(k.retry)res.setHeader('Retry-After',String(k.retry));const message=e.code==='23503'?'Linked work or audit records exist. Deactivate instead of deleting or moving the record.':e.code==='23505'?'That code or login ID is already registered.':status===500?'Unable to complete roster request.':k.message;return res.status(status).json({error:message})}finally{c?.release()}
 };

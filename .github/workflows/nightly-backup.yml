@@ -1,0 +1,72 @@
+# OPS-01: nightly encrypted database backup, with a test restore every run.
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   BACKUP_DATABASE_URL  read-only Neon connection string (direct endpoint, sslmode=require)
+#   BACKUP_PASSPHRASE    at least 24 characters; keep a copy offline - without it the backups cannot be opened
+# See docs/BACKUP-RESTORE.md.
+name: Nightly database backup
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 02:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      verify:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: verify-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      PGBIN: /usr/lib/postgresql/17/bin
+    steps:
+      - name: Check secrets
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::Add the BACKUP_DATABASE_URL secret"; exit 1; }
+          test "${#PASSPHRASE}" -ge 24 || { echo "::error::BACKUP_PASSPHRASE must be at least 24 characters"; exit 1; }
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump database
+        run: |
+          set -euo pipefail
+          echo "STAMP=$(date -u +%Y%m%dT%H%MZ)" >> "$GITHUB_ENV"
+          "$PGBIN/pg_dump" "$DATABASE_URL" --format=custom --no-owner --no-privileges --file=diva.dump
+          ls -lh diva.dump
+      - name: Test restore into a throwaway database
+        env:
+          PGPASSWORD: verify-only
+        run: |
+          set -euo pipefail
+          "$PGBIN/pg_restore" --no-owner --no-privileges -h localhost -U postgres -d postgres diva.dump || echo "::warning::pg_restore reported errors (often harmless provider-specific objects); checking the data below"
+          "$PGBIN/psql" -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -At -c "SELECT 'users='||(SELECT count(*) FROM app_users)||' beneficiaries='||(SELECT count(*) FROM beneficiaries)||' assignments='||(SELECT count(*) FROM studio_work_assignments)||' income='||(SELECT count(*) FROM self_income)" | tee counts.txt
+          "$PGBIN/psql" -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -At -c "SELECT CASE WHEN (SELECT count(*) FROM app_users)>0 AND (SELECT count(*) FROM beneficiaries)>0 THEN 'ok' ELSE 1/0 END" >/dev/null
+      - name: Encrypt
+        run: |
+          set -euo pipefail
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            --output "diva-$STAMP.dump.gpg" diva.dump 3<<<"$PASSPHRASE"
+          sha256sum "diva-$STAMP.dump.gpg" > "diva-$STAMP.sha256"
+          shred -u diva.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diva-db-${{ env.STAMP }}
+          path: |
+            diva-${{ env.STAMP }}.dump.gpg
+            diva-${{ env.STAMP }}.sha256
+            counts.txt
+          retention-days: 35
+          if-no-files-found: error

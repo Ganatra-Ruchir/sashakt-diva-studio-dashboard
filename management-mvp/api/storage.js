@@ -1,11 +1,10 @@
 const {managerDay}=require('../lib/manager-policy.js');
 'use strict';
 const legacy=require('./index.js');
-const {Pool}=require('pg');
-const {verifiedConnectionString}=require('../lib/db-config.js');
+const {db}=require('../lib/db.js');
+const {sessionUser}=require('../lib/auth.js');
+const errors=require('../lib/errors.js');
 const crypto=require('node:crypto');
-let pool;
-const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const id=v=>{const s=String(v??'');if(!/^[1-9]\d{0,14}$/.test(s))fail(400,'Select a valid record.');return s};
 const pieces=v=>{const s=String(v??'');if(!/^\d{1,8}$/.test(s)||Number(s)<1||Number(s)>10000000)fail(400,'Enter a positive whole number of pieces.');return Number(s)};
@@ -17,10 +16,7 @@ const clean=(v,max)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max)fai
 function allocations(v){if(!Array.isArray(v)||v.length>500)fail(400,'Invalid assignments.');const a=v.map(x=>({beneficiary_id:id(x.beneficiary_id),pieces:pieces(x.pieces),rate:rate(x.rate)}));if(new Set(a.map(x=>x.beneficiary_id)).size!==a.length)fail(400,'Choose each beneficiary once.');return a}
 const total=a=>a.reduce((n,x)=>n+x.pieces,0);
 async function authenticate(req){
- const handler=typeof legacy==='function'?legacy:legacy.default;if(typeof handler!=='function')fail(503,'Authentication unavailable');
- let payload,status=200;const headers={};const capture={statusCode:200,status(n){status=n;this.statusCode=n;return this},setHeader(k,v){headers[String(k).toLowerCase()]=v;return this},getHeader(k){return headers[String(k).toLowerCase()]},removeHeader(k){delete headers[String(k).toLowerCase()]},json(v){payload=v;return this},send(v){payload=typeof v==='string'?JSON.parse(v):v;return this},end(v){if(v)payload=typeof v==='string'?JSON.parse(v):v;return this}};
- await handler({...req,method:'POST',headers:req.headers,body:{action:'bootstrap'}},capture);
- if(status!==200||capture.statusCode!==200||!payload?.user)fail(401,'Sign in again.');
+ const payload={user:await sessionUser(req)};
  const u=payload.user;if(u.must_change_password||!['owner','admin','manager'].includes(u.role))fail(403,'Not permitted.');
  return {id:id(u.id),role:u.role,studio_id:u.studio_id==null?null:id(u.studio_id)};
 }
@@ -32,15 +28,24 @@ async function currentUser(c,u,write=false){
 function scope(u,requested,required=false){if(u.role==='manager'){if(requested&&String(requested)!==String(u.studio_id))fail(403,'Not permitted for this studio.');return id(u.studio_id)}if(!requested&&!required)return null;return id(requested)}
 async function catalog(c,kind,value,newName){
  const table=kind==='vendor'?'vendors':'products';
- if(value==='new'){const name=clean(newName,150);if(/^DEMO\b/i.test(name))fail(400,'Demo names are not permitted.');const result=await c.query('INSERT INTO '+table+'(name,active,last_used_at) VALUES($1,true,now()) ON CONFLICT(name) DO UPDATE SET last_used_at=now() WHERE '+table+'.active=true RETURNING id',[name]);if(!result.rowCount)fail(400,'This catalog item is inactive. Contact your admin.');return result.rows[0].id}
+ if(value==='new'){const name=clean(newName,150);if(/^DEMO\b/i.test(name))fail(400,'Demo names are not permitted.');
+  // DATA-03: names match ignoring case and surrounding spaces ("Race Vendor" = "RACE VENDOR ").
+  await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[table+':'+name.toLowerCase()]);
+  const lookup=()=>c.query('SELECT id,active FROM '+table+' WHERE lower(btrim(name))=lower(btrim($1)) ORDER BY active DESC,id LIMIT 1',[name]);
+  let found=await lookup();
+  if(!found.rowCount){const inserted=await c.query('INSERT INTO '+table+'(name,active,last_used_at) VALUES($1,true,now()) ON CONFLICT DO NOTHING RETURNING id',[name]);if(inserted.rowCount)return inserted.rows[0].id;found=await lookup();}
+  if(!found.rowCount||!found.rows[0].active)fail(400,'This catalog item is inactive. Contact your admin.');
+  await c.query('UPDATE '+table+' SET last_used_at=now() WHERE id=$1',[found.rows[0].id]);return found.rows[0].id}
  const v=id(value);const r=await c.query('UPDATE '+table+' SET last_used_at=now() WHERE id=$1 AND active AND name !~* $2 RETURNING id',[v,'^DEMO']);if(!r.rowCount)fail(400,'Select an active catalog item.');return r.rows[0].id;
 }
 async function addAssignments(c,order,a,actor){
  for(const row of a){
   const b=await c.query("SELECT id FROM beneficiaries WHERE id=$1 AND studio_id=$2 AND active AND code NOT LIKE 'DEMO-%' FOR SHARE",[row.beneficiary_id,order.studio_id]);if(!b.rowCount)fail(400,'Beneficiary is not active in this studio.');
   const prior=await c.query('SELECT id,pieces,rate,completed_date FROM studio_work_assignments WHERE order_id=$1 AND beneficiary_id=$2 FOR UPDATE',[order.id,row.beneficiary_id]);
-  if(prior.rowCount){const x=prior.rows[0];if(x.completed_date||Number(x.rate)!==Number(row.rate))fail(409,'This person already has a closed assignment or a different rate on this order. Use another beneficiary; separate assignment tranches require a future update.');await c.query('UPDATE studio_work_assignments SET pieces=pieces+$1 WHERE id=$2',[row.pieces,x.id]);}
-  else await c.query('INSERT INTO studio_work_assignments(order_id,studio_id,beneficiary_id,pieces,rate) VALUES($1,$2,$3,$4,$5)',[order.id,order.studio_id,row.beneficiary_id,row.pieces,row.rate]);
+  if(prior.rowCount){const x=prior.rows[0];if(x.completed_date||Number(x.rate)!==Number(row.rate))fail(409,'This person already has a closed assignment or a different rate on this order. Use another beneficiary; separate assignment tranches require a future update.');await c.query('UPDATE studio_work_assignments a SET pieces=a.pieces+$1,batch_at_assignment=coalesce(a.batch_at_assignment,b.batch),category_at_assignment=coalesce(a.category_at_assignment,b.category),partner_at_assignment=coalesce(a.partner_at_assignment,b.partner) FROM beneficiaries b WHERE a.id=$2 AND b.id=a.beneficiary_id',[row.pieces,x.id]);}
+  // DATA-01: keep the beneficiary's batch, category and partner at assignment time; completed work
+  // copies them into allocations, and batch reports filter on that saved batch.
+  else{const r=await c.query('INSERT INTO studio_work_assignments(order_id,studio_id,beneficiary_id,pieces,rate,batch_at_assignment,category_at_assignment,partner_at_assignment) SELECT $1,$2,b.id,$4,$5,b.batch,b.category,b.partner FROM beneficiaries b WHERE b.id=$3 AND b.studio_id=$2',[order.id,order.studio_id,row.beneficiary_id,row.pieces,row.rate]);if(r.rowCount!==1)fail(400,'Beneficiary is not active in this studio.');}
  }
 }
 const stockSQL="WITH assigned AS (SELECT order_id,sum(pieces)::bigint AS assigned FROM studio_work_assignments GROUP BY order_id), progress AS (SELECT a.order_id,sum(w.accepted)::bigint AS accepted,sum(w.rejected)::bigint AS rejected FROM studio_work_assignments a JOIN studio_work_progress w ON w.assignment_id=a.id GROUP BY a.order_id) SELECT o.id,o.studio_id,s.name AS studio,o.received_date::text AS received_date,v.name AS vendor,p.name AS product,o.pieces_received AS received,o.vendor_rate,coalesce(a.assigned,0) AS assigned,coalesce(g.accepted,0) AS accepted,coalesce(g.rejected,0) AS rejected,o.pieces_received-coalesce(a.assigned,0) AS stored,coalesce(a.assigned,0)-coalesce(g.accepted,0)-coalesce(g.rejected,0) AS in_progress FROM studio_work_orders o JOIN studios s ON s.id=o.studio_id JOIN vendors v ON v.id=o.vendor_id JOIN products p ON p.id=o.product_id LEFT JOIN assigned a ON a.order_id=o.id LEFT JOIN progress g ON g.order_id=o.id WHERE ($1::bigint IS NULL OR o.studio_id=$1) AND v.name !~* '^DEMO' AND p.name !~* '^DEMO' AND s.active AND o.pieces_received>coalesce(a.assigned,0) ORDER BY o.received_date,o.id";
@@ -81,5 +86,5 @@ module.exports=async(req,res)=>{
   const auth=await authenticate(req);if(b.action!=='storage_list'&&auth.role==='owner')fail(403,'Daily operations belong to studio staff');c=await db().connect();
   if(b.action==='storage_list'){const u=await currentUser(c,auth);return res.status(200).json(await list(c,u,b))}
   await c.query('BEGIN');transaction=true;const u=await currentUser(c,auth,true);const result=await write(c,u,b);await c.query('COMMIT');transaction=false;return res.status(200).json(result);
- }catch(e){if(transaction&&c)try{await c.query('ROLLBACK')}catch{};const status=e.status||((e.code==='23505')?409:500);if(status===500)console.error('Storage request failed',e.code||e.name);return res.status(status).json({error:status===500?'Unable to save storage request. Check saved records before retrying.':e.status?e.message:'This order or request already exists.'});}finally{c?.release()}
+ }catch(e){if(transaction&&c)try{await c.query('ROLLBACK')}catch{};const k=errors.classify(e),status=k.status;errors.log(req,req.body?.action,e,status);if(k.retry)res.setHeader('Retry-After',String(k.retry));return res.status(status).json({error:status===500?'Unable to save storage request. Check saved records before retrying.':e.status?e.message:e.code==='23505'?'This order or request already exists.':k.message});}finally{c?.release()}
 };
