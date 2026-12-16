@@ -34,6 +34,6 @@ async function heavy(q,userId,group,limit,windowSeconds){
  try{
   const n=await bump(q,'diva_rate_limits','act:'+userId+':'+group,windowSeconds);
   if(n>limit){const e=new Error('Too many large requests. Wait a minute and try again.');e.status=429;e.retryAfter=windowSeconds;throw e}
- }catch(e){if(e.code==='42P01'){console.error(JSON.stringify({event:'rate_limit_table_missing'}));return}throw e}
+ }catch(e){if(e.code==='42P01'){console.error(JSON.stringify({event:'rate_limit_table_missing'}));const unavailable=new Error('System configuration update required. Try again later.');unavailable.status=503;throw unavailable}throw e}
 }
 module.exports={clientIp,ipKey,digest,bump,peek,clear,heavy};
