@@ -45,5 +45,7 @@ module.exports=async function(report){
  if(details.ambiguous.length)sheet('Multi-batch review',details.ambiguous,ver);
  }
  if(include('payments')){sheet('Payments',details.payments,[...who,['payment_date','Payment date'],['amount','Paid amount',true],['reference','Reference']]);sheet('Live balances',details.balances,[...who,['earned','Production earnings to date',true],['verified','Verified earnings to date',true],['paid','Payments to date',true],['net_production','Production less payments',true],['net_verified','Verified less payments',true]]);}
- return Buffer.from(await wb.xlsx.writeBuffer()).toString('base64');
+ const out=Buffer.from(await wb.xlsx.writeBuffer());
+ // report.binary: raw bytes for /api/export (RPT-01); base64 kept for existing callers.
+ return report.binary===true?out:out.toString('base64');
 };

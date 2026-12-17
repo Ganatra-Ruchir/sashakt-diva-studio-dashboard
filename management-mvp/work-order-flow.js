@@ -7,11 +7,12 @@ const fmt=n=>Number(n||0).toLocaleString('en-IN'),N=v=>Number(v)||0;
 const role=()=>typeof user!=='undefined'&&user&&!user.must_change_password;
 const key=(v,p,d)=>JSON.stringify([String(v||''),String(p||''),String(d||'').slice(0,10)]);
 const valid=(q,max)=>Number.isSafeInteger(q)&&q>0&&q<=max;
-function group(stock,tasks){
- const orders=new Map(),matches=new Map();
- for(const o of stock){const id=String(o.id);orders.set(id,{id,source:o,vendor:o.vendor,product:o.product,date:o.received_date,tasks:[]});const k=key(o.vendor,o.product,o.received_date);if(!matches.has(k))matches.set(k,[]);matches.get(k).push(id)}
- for(const t of tasks){const k=key(t.vendor,t.product,t.received_date),m=matches.get(k)||[];let id=t.order_id!=null?String(t.order_id):null;/* A date/vendor/product match alone is insufficient to authorize an allocation. */if(!id){id='unlinked:'+String(t.id)}if(!orders.has(id))orders.set(id,{id,source:null,vendor:t.vendor,product:t.product,date:t.received_date,tasks:[]});orders.get(id).tasks.push(t)}
- return [...orders.values()].filter(o=>o.source||o.tasks.some(t=>!t.completed_date)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+// PERF-03: orders come from per-order totals (work_order_summary); each order's people load when it is opened.
+function group(stock,summary){
+ const orders=new Map(),blank=(id,src,x)=>({id,source:src,vendor:x.vendor,product:x.product,date:x.received_date,openTasks:0,pending:0,tasks:null});
+ for(const o of stock){const id=String(o.id);orders.set(id,blank(id,o,o))}
+ for(const s of summary){const id=String(s.order_id);if(!orders.has(id))orders.set(id,blank(id,null,s));const o=orders.get(id);o.openTasks=N(s.open_tasks);o.pending=N(s.pending)}
+ return [...orders.values()].filter(o=>o.source||o.openTasks>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
 function peopleFor(o){const m=new Map();for(const t of o.tasks){const k=t.beneficiary_id!=null?'id:'+String(t.beneficiary_id):'assignment:'+String(t.id);if(!m.has(k))m.set(k,{name:t.name,id:t.beneficiary_id!=null?String(t.beneficiary_id):null,tasks:[]});m.get(k).tasks.push(t)}return [...m.values()]}
 function btn(text,fn){const b=E('button',text,'secondary wo-button');b.type='button';b.onclick=fn;return b}
@@ -27,14 +28,14 @@ function setupWork(){
  const card=old.closest('.card');if(!card)return;
  const panel=E('section',undefined,'wo-panel'),header=E('div',undefined,'wo-top'),status=E('p','Loading orders…','wo-status'),list=E('div',undefined,'wo-list'),search=E('input');search.type='search';search.placeholder='Find vendor, operation or beneficiary';search.setAttribute('aria-label','Search work orders');
  const heading=E('h2','Pending work'),back=btn('‹ Back',()=>{});back.classList.add('wo-back');back.hidden=true;header.append(back,heading);panel.append(header,search,status,list);card.before(panel);card.hidden=true;card.classList.add('wo-native-hidden');search.disabled=true;panel.dataset.view='loading';panel.setAttribute('aria-busy','true');
- let current=[],seq=0,busy=false,vendorChoice=null,operationChoice=null;const expanded=new Set();states.set(old,panel);
+ let current=[],seq=0,busy=false,vendorChoice=null,operationChoice=null,hits={term:'',ids:new Set()},hitSeq=0,hitTimer=0;const expanded=new Set();states.set(old,panel);
  const session=user;
  const live=()=>panel.isConnected&&user===session&&page==='Tasks';
  async function loadOrders(){
   const n=++seq;status.textContent='Loading orders…';panel.setAttribute('aria-busy','true');search.disabled=true;
-  try{const [a,b]=await Promise.all([api('storage_list',{studio_id:''}),api('manager_tasks',{demo:false,studio_id:'',batch:''})]);if(!live()||n!==seq)return;if(!Array.isArray(a.rows)||!Array.isArray(b.tasks))throw Error('Unexpected order response');
-   current=group(a.rows,b.tasks);card.hidden=true;card.classList.add('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;search.disabled=false;panel.removeAttribute('aria-busy');show();return true;
-  }catch(e){if(live()&&n===seq){card.hidden=false;card.classList.remove('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;panel.removeAttribute('aria-busy');search.disabled=true;panel.dataset.view='fallback';back.hidden=true;status.textContent='Could not load the vendor list. Retry or use the pending assignments below.';list.replaceChildren(btn('Retry',loadOrders))}return false}
+  try{const [a,b]=await Promise.all([api('storage_list',{studio_id:''}),api('work_order_summary',{})]);if(!live()||n!==seq)return;if(!Array.isArray(a.rows)||!Array.isArray(b.orders))throw Error('Unexpected order response');
+   current=group(a.rows,b.orders);card.hidden=true;card.classList.add('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;search.disabled=false;panel.removeAttribute('aria-busy');show();return true;
+  }catch(e){console.error('Work orders could not be shown:',e);if(live()&&n===seq){card.hidden=false;card.classList.remove('wo-native-hidden');const guide=host.querySelector('.cf-guide');if(guide)guide.hidden=true;panel.removeAttribute('aria-busy');search.disabled=true;panel.dataset.view='fallback';back.hidden=true;status.textContent='Could not load the vendor list. Retry or use the pending assignments below.';list.replaceChildren(btn('Retry',loadOrders))}return false}
  }
  async function write(action,payload,button,message,feedback){
   if(busy||!live())return;busy=true;button.disabled=true;status.textContent='Saving…';if(feedback)feedback.textContent='Saving…';
@@ -46,7 +47,7 @@ function setupWork(){
   const groups=(rows,field)=>{const m=new Map();for(const o of rows){const k=String(o[field]||'Unspecified');if(!m.has(k))m.set(k,[]);m.get(k).push(o)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}))};
   const displayVendor=v=>/^garishbhai$/i.test(v)?'Girishbhai':v;
   const displayProduct=p=>String(p).replace(/\(Girishbhai\)/gi,'').trim();
-  const filtered=current.filter(o=>!term||[o.vendor,displayVendor(String(o.vendor)),o.product,o.date,...o.tasks.map(t=>t.name)].join(' ').toLowerCase().includes(term));
+  const filtered=current.filter(o=>!term||[o.vendor,displayVendor(String(o.vendor)),o.product,o.date].join(' ').toLowerCase().includes(term)||(hits.term===term&&hits.ids.has(o.id)));
   const navigate=(v,p)=>{vendorChoice=v;operationChoice=p;search.value='';show();panel.scrollIntoView({block:'start',behavior:'auto'})};
   const tile=(title,sub,action)=>{const b=btn('',action);b.classList.add('wo-nav-tile');const label=E('span',undefined,'wo-nav-text');label.append(E('strong',title),E('small',sub));b.append(label,E('span','›','wo-chevron'));return b};
   const all=vendorChoice===null;panel.dataset.view=all?'vendors':operationChoice===null?'operations':'orders';heading.textContent=all?'Choose vendor':operationChoice===null?displayVendor(vendorChoice):displayProduct(operationChoice);
@@ -63,7 +64,7 @@ function setupWork(){
    const totals=E('div',undefined,'wo-counts');
    const metric=(label,value,cls)=>{const cell=E('span',undefined,cls);cell.append(E('small',label),E('b',fmt(value)));return cell};
    if(o.source){const x=o.source;totals.append(metric('Received',x.received),metric('Assigned',x.assigned),metric('Available',x.stored,'wo-available'))}
-   else totals.append(metric('Pending',o.tasks.reduce((a,t)=>a+N(t.remaining),0)));
+   else totals.append(metric('Pending',o.pending));
    const orderTitle=E('div',undefined,'wo-order-title');orderTitle.append(name,meta);sum.append(orderTitle,totals);d.append(sum);d.open=expanded.has(o.id);d.addEventListener('toggle',()=>{if(d.open)expanded.add(o.id);else expanded.delete(o.id)});
    const content=E('div',undefined,'wo-body'),stored=o.source?N(o.source.stored):0;
    const editor=E('div',undefined,'wo-editor');editor.hidden=true;const dialog=E('dialog',undefined,'wo-allocation-dialog');dialog.setAttribute('aria-label','Add pieces');dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>{editor.hidden=true;dialog.before(editor)});
@@ -77,7 +78,9 @@ function setupWork(){
     const save=btn(person?'Add pieces':'Assign pieces',async()=>{const beneficiaryId=person?pid:sel.value,q=Number(qty.value),r=Number(rate.value);if(!beneficiaryId||!people.some(b=>String(b.id)===beneficiaryId)||!valid(q,stored)||rate.value===''||!Number.isFinite(r)||r<0){info.textContent=person?'Enter a valid quantity and rate.':'Select a beneficiary and enter a valid quantity and rate.';return}const payload={order_id:o.id,beneficiary_id:beneficiaryId,pieces:q,rate:r};const fp=JSON.stringify(payload);if(fp!==fingerprint){fingerprint=fp;requestKey=crypto.randomUUID()}const ok=await write('assign_stock',{...payload,request_key:requestKey},save,'Pieces added to existing order. Received quantity unchanged.',info);if(ok&&dialog.open)dialog.close()});
     qty.name='pieces';rate.name='rate';qty.placeholder='Enter pieces';if(person){const top=E('div',undefined,'wo-editor-top'),close=btn('×',()=>{if(!busy)dialog.close()});close.classList.add('wo-close');close.setAttribute('aria-label','Close add pieces');title.textContent='Add pieces';top.append(title,close);editor.append(top,E('div',person.name,'wo-fixed-name'),info)}else editor.append(title,info);if(sel)editor.append(label('Beneficiary',sel));editor.append(label('Additional pieces',qty),label('Rate per piece (₹)',rate));const actions=E('div',undefined,'wo-editor-actions');save.classList.add('wo-save');actions.append(btn('Cancel',()=>{if(busy)return;if(dialog.open)dialog.close();else editor.hidden=true}),save);editor.append(actions);if(person&&typeof dialog.showModal==='function'){dialog.append(editor);dialog.showModal()}else editor.scrollIntoView({block:'nearest',behavior:'auto'});
    }
-   const roster=E('div',undefined,'wo-roster');const columns=E('div',undefined,'wo-roster-head');for(const text of ['Beneficiary','Assigned','Done','Pending'])columns.append(E('span',text));roster.append(columns);content.append(roster);
+   const rosterBox=E('div',undefined,'wo-roster-box');content.append(rosterBox);
+   const renderRoster=()=>{
+   const roster=E('div',undefined,'wo-roster');const columns=E('div',undefined,'wo-roster-head');for(const text of ['Beneficiary','Assigned','Done','Pending'])columns.append(E('span',text));roster.append(columns);rosterBox.replaceChildren(roster);
    let openPerson=null;
    for(const p of peopleFor(o)){
     const line=E('details',undefined,'wo-person wo-compact-person'),pending=p.tasks.reduce((n,t)=>n+N(t.remaining),0),assigned=p.tasks.reduce((n,t)=>n+N(t.pieces),0),completed=p.tasks.reduce((n,t)=>n+N(t.accepted),0);
@@ -94,9 +97,8 @@ function setupWork(){
       busy=true;complete.disabled=true;status.textContent='Saving completion…';
       let saved=0;
       try{
-       for(const t of pendingTasks){
-        await api('complete_work',{id:t.id,studio_id:t.studio_id,work_date:workDate,accepted:N(t.remaining),rejected:0,request_key:crypto.randomUUID()});saved++;
-       }
+       if(pendingTasks.length>100)throw Error('Choose a smaller group using the pending assignments list.');
+        await api('complete_work_batch',{studio_id:pendingTasks[0].studio_id,items:pendingTasks.map(t=>({id:t.id,work_date:workDate,accepted:N(t.remaining),rejected:0,request_key:crypto.randomUUID()}))});saved=pendingTasks.length;
        if(live()){const refreshed=await loadOrders();if(live()&&refreshed)status.textContent='All pending pieces marked complete. Earnings updated.';else if(live())status.textContent='Completion saved. Refresh before entering more work.'}
       }catch(e){
        if(live()){const refreshed=await loadOrders();if(live())status.textContent=(saved?'Some assignments saved. ':'Completion not confirmed. ')+(refreshed?'Check the refreshed pending balance before trying again.':'Refresh the page before trying again.')+' '+e.message;}
@@ -105,13 +107,27 @@ function setupWork(){
     }else actions.append(E('p','All assigned work complete.','help'));
     roster.append(line);
    }
-   if(!o.tasks.length){roster.hidden=true;content.append(E('p','No beneficiaries assigned yet.','help'))}
+   if(!o.tasks.length){roster.hidden=true;rosterBox.append(E('p','No beneficiaries assigned yet.','help'))}
+   if(o.truncated){const more=btn('Load more assignments',async()=>{more.disabled=true;try{const r=await api('manager_tasks',{demo:false,studio_id:'',batch:'',order_id:o.id,page_size:500,page:o.nextPage||1});if(!d.isConnected)return;const known=new Set(o.tasks.map(t=>String(t.id)));o.tasks.push(...r.tasks.filter(t=>!known.has(String(t.id))));o.nextPage=(o.nextPage||1)+1;o.truncated=o.nextPage*500<N(r.total)&&r.tasks.length>0;renderRoster()}catch(e){more.disabled=false;status.textContent=e.message}});rosterBox.append(E('p','Showing '+fmt(o.tasks.length)+' assignments. Load more to see all records.','help'),more);}
+   };
    if(stored>0){const assign=btn('+ Assign beneficiary',()=>allocation(null));assign.classList.add('wo-assign-person');content.append(assign,editor,dialog);}
    if(!o.source)content.append(E('p','No confirmed available stock for this order. Use the existing receipt in Storage to assign more pieces.','help'));
    d.append(content);list.append(d);
+   const fill=async()=>{
+    if(rosterBox.dataset.state==='loading'||rosterBox.dataset.state==='done')return;
+    if(!o.tasks&&o.openTasks===0)o.tasks=[];
+    if(!o.tasks){rosterBox.dataset.state='loading';rosterBox.replaceChildren(E('p','Loading beneficiaries…','help'));
+     try{const r=await api('manager_tasks',{demo:false,studio_id:'',batch:'',order_id:o.id,page_size:500});if(!Array.isArray(r.tasks))throw Error('Unexpected response');o.tasks=r.tasks;o.truncated=N(r.total)>r.tasks.length}
+     catch(e){rosterBox.dataset.state='';if(d.isConnected){rosterBox.replaceChildren(E('p','Could not load beneficiaries: '+e.message,'help'),btn('Retry',fill))}return}
+     if(!live()||!d.isConnected)return}
+    rosterBox.dataset.state='done';renderRoster();
+   };
+   d.addEventListener('toggle',()=>{if(d.open)fill()});if(d.open)fill();
   }
  }
- search.addEventListener('input',show);loadOrders();
+ // Beneficiary names are searched on the server, so the screen never needs every assignment at once.
+ const lookup=()=>{const term=search.value.trim().toLowerCase();clearTimeout(hitTimer);if(term.length<2){hits={term:'',ids:new Set()};return}if(hits.term===term)return;const n=++hitSeq;hitTimer=setTimeout(async()=>{try{const r=await api('work_order_summary',{search:term});if(n!==hitSeq||!live())return;hits={term,ids:new Set((r.orders||[]).map(x=>String(x.order_id)))};if(search.value.trim().toLowerCase()===term)show()}catch{}},350)};
+ search.addEventListener('input',()=>{show();lookup()});loadOrders();
 }
 function compactHistory(){
  const out=host.querySelector('#historyResults');if(!out)return;

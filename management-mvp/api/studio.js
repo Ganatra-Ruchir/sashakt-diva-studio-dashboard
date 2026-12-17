@@ -1,18 +1,13 @@
 'use strict';
 const legacy=require('./index.js');
-const {Pool}=require('pg');
-const {verifiedConnectionString}=require('../lib/db-config.js');
-let pool;
-const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
+const {db}=require('../lib/db.js');
+const {sessionUser}=require('../lib/auth.js');
+const errors=require('../lib/errors.js');
+const passwords=require('../lib/password.js');
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const field=(v,max)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max)fail(400,'Invalid or missing field');return v.trim()};
 async function authenticate(req){
- const handler=typeof legacy==='function'?legacy:legacy.default;
- if(typeof handler!=='function')fail(503,'Authentication unavailable');
- let payload,status=200;const headers={};
- const capture={statusCode:200,status(n){status=n;this.statusCode=n;return this},setHeader(k,v){headers[String(k).toLowerCase()]=v;return this},getHeader(k){return headers[String(k).toLowerCase()]},removeHeader(k){delete headers[String(k).toLowerCase()]},json(v){payload=v;return this},send(v){payload=typeof v==='string'?JSON.parse(v):v;return this},end(v){if(v)payload=typeof v==='string'?JSON.parse(v):v;return this}};
- await handler({...req,method:'POST',headers:req.headers,body:{action:'bootstrap'}},capture);
- if(status!==200||capture.statusCode!==200||!payload?.user)fail(401,'Sign in again');
+ const payload={user:await sessionUser(req)};
  const u=payload.user;
  if(!['owner','admin'].includes(u.role)||u.must_change_password||!/^[1-9]\d{0,14}$/.test(String(u.id)))fail(403,'Not permitted');
  return u;
@@ -45,9 +40,9 @@ module.exports=async(req,res)=>{
   if((await c.query('SELECT 1 FROM studios WHERE lower(btrim(name))=lower($1)',[name])).rowCount)fail(409,'Studio name already exists');
   if((await c.query('SELECT 1 FROM app_users WHERE lower(username)=lower($1)',[username])).rowCount)fail(409,'Login ID already exists');
   const studio=(await c.query('INSERT INTO studios(name,active) VALUES($1,true) RETURNING id,name,active',[name])).rows[0];
-  const manager=(await c.query("INSERT INTO app_users(username,display_name,password_hash,role,studio_id,active,must_change_password) VALUES($1,$2,crypt($3,gen_salt('bf',12)),'manager',$4,true,true) RETURNING id,username,display_name,studio_id,active,must_change_password",[username,display,password,studio.id])).rows[0];
+  const manager=(await c.query("INSERT INTO app_users(username,display_name,password_hash,role,studio_id,active,must_change_password) VALUES($1,$2,$3,'manager',$4,true,true) RETURNING id,username,display_name,studio_id,active,must_change_password",[username,display,await passwords.hashForRelease((s,p)=>c.query(s,p),password),studio.id])).rows[0];
   await c.query("INSERT INTO audit_log(actor_id,action,entity,entity_id,new_value) VALUES($1,'studio_create_with_manager','studio',$2,$3::jsonb)",[u.id,String(studio.id),JSON.stringify({studio,manager})]);
   await c.query('COMMIT');return res.status(201).json({studio,manager});
- }catch(e){if(c)try{await c.query('ROLLBACK')}catch{}const status=e.status|| (e.code==='23505'?409:500);return res.status(status).json({error:status===500?'Studio request failed. Check existing records before retrying.':e.status?e.message:'Studio name or login ID already exists'})}
+ }catch(e){if(c)try{await c.query('ROLLBACK')}catch{}const k=errors.classify(e),status=k.status;errors.log(req,'studio',e,status);if(k.retry)res.setHeader('Retry-After',String(k.retry));return res.status(status).json({error:status===500?'Studio request failed. Check existing records before retrying.':e.status?e.message:e.code==='23505'?'Studio name or login ID already exists':k.message})}
  finally{if(c)c.release()}
 };

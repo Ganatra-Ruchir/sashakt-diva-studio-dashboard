@@ -194,3 +194,16 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root .dm-batch-scope{display:flex;margin:0 0 6px}
 #root .dm-batch-scope label{display:flex;align-items:center;gap:8px;font-weight:650}
 #root .dm-batch-scope select{min-width:130px;max-width:240px;margin:0!important;min-height:34px!important}
+/* Work cards are vertical regardless of global accordion styling. */
+#root .dm details.dm-order>summary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;align-items:stretch!important;padding:12px!important}
+#root .dm details.dm-order>summary::after{display:none!important}
+#root .dm .dm-order-head,#root .dm .dm-order-foot{width:100%;min-width:0}
+#root .dm .dm-order-numbers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin:0!important}
+#root .dm .dm-order-numbers span{display:flex;flex-direction:column;gap:1px;min-width:0}
+#root .dm .dm-order-bar{width:100%!important;margin:0!important}
+#root .dm .dm-order-foot{flex-wrap:wrap;font-size:11px}
+#root .dm-legend span:nth-child(2){color:#aa7b38}
+#root .dm-legend span:nth-child(3){color:#62666a}
+#root .layout:is(.admin-layout,.owner-layout) .owner-tabs{margin-bottom:12px}
+#root .layout:is(.admin-layout,.owner-layout) .owner-tabs>button.selected{background:#25282b!important;color:#fff!important;border-color:#25282b!important;box-shadow:none!important}
+@media(min-width:761px){#root .layout:is(.admin-layout,.owner-layout) .sidebar{position:sticky!important;max-height:calc(100vh - 12px);overflow:auto}}

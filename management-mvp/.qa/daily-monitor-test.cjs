@@ -14,9 +14,10 @@ assert.deepEqual(production({day,orders:[]}),{total:0,accepted:0,rejected:0,pend
 const overview=render(r,{},[{id:'1',name:'Narol',active:true}]);
 assert.match(overview,/Studio-wise snapshot/);
 assert.match(overview,/Estimated earning[\s\S]*?₹170/);
-assert.match(overview,/Accepted work earnings[\s\S]*?₹70/);
-assert.match(overview,/Accepted: 20, Pending: 45, Storage: 30, Rejected: 5/);
+assert.doesNotMatch(overview,/Accepted work earnings|Pieces accepted|>Accepted</i);
+assert.match(overview,/Pieces completed[\s\S]*?30/);
+assert.match(overview,/Completed: 20, Pending: 45, Storage: 30, Historical adjustments: 5/);
 assert.match(overview,/Work distributed · Vendor A/);
 assert.match(render({...r,orders:[...r.orders,...r.orders.map((o,i)=>({...o,id:String(i+10)}))]}),/View all 4 orders/);
-console.log('14 daily monitor regression assertions passed');
+console.log('15 daily monitor regression assertions passed');
 module.exports=r;
