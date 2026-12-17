@@ -1308,7 +1308,6 @@ body{background:#EDF4FB}
 <div class="row row-kpi" id="kpiRow"></div>
 <div class="row" style="grid-template-columns:1fr;gap:14px;"><div class="panel"><div class="panel-head"><span class="panel-title">DESIGN STUDIO PERFORMANCE OVERVIEW</span></div><div class="panel-sub" style="margin-bottom:12px;">Studio-level overview using provisional unique regular beneficiaries (alumni and OJT excluded).</div><div class="sc-wrap"><table class="studio-table" id="scoreTable"></table></div></div></div>
 
-<div class="row" style="grid-template-columns:1fr;gap:14px;"><div class="panel"><div class="panel-head"><span class="panel-title">MONTHLY STUDIO INCOME &amp; COMPLETED PIECES</span></div><div class="panel-sub" id="octScope"></div><div class="sc-wrap"><table class="studio-table" id="octSummary"></table></div><div class="chart-insight" id="octNote"></div></div></div>
 <div class="row studio-finance-production-row studio-dual-charts">
  <div class="panel"><div class="panel-head"><span class="panel-title" id="costTitle">STUDIO-GENERATED BENEFICIARY INCOME VS OPERATING EXPENSE</span><div class="inline-filter"><span class="filter-label">VIEW</span><select id="costGranularity" aria-label="Income and expense chart view"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option></select></div></div><div class="panel-sub" style="margin-bottom:8px;">Two bars per period: beneficiary income generated through DIVA Design Studio and centre operating expense. Income is displayed where recorded; missing operating expenses are N/A.</div><div class="chart-guide"><b>X-axis:</b> Month / Quarter &nbsp;•&nbsp; <b>Y-axis:</b> Amount<br>Teal = beneficiary income generated through Studio &nbsp;•&nbsp; Orange = operating expense. Income and expense are compared only where both values are available.</div><div class="chart-box" style="height:250px;"><canvas id="chartCost" role="img" aria-label="Studio income versus operating expense chart"></canvas></div><div class="chart-insight" id="costInsight"></div><div class="sc-wrap studio-cost-table-wrap"><table class="studio-table" id="studioCostTable"><tbody><tr><td>Loading periods…</td></tr></tbody></table></div></div>
 <div class="panel" id="studio-combined-production"><div class="panel-head"><span class="panel-title">MONTHLY ITEMS MADE &amp; INCOME FROM ITEMS MADE</span></div><div class="panel-sub">Pieces completed (left axis) and beneficiary income in rupees (right axis) for the same month. Both series respond to the branch and period filters.</div><div class="chart-box" style="height:265px"><canvas id="chartFlow" role="img" aria-label="Monthly pieces completed and beneficiary income combined chart"></canvas></div><div class="chart-insight" id="flowInsight"></div></div>
@@ -2364,29 +2363,9 @@ if(!active.length){root.style.display='none';return}root.style.display='block';
 const colors={Narol:'#3D73E8',Naroda:'#D77C00',Vastral:'#0FA67F'};
 charts.recoveredIncome=new Chart(root,{type:'bar',data:{labels:active.map(x=>x.label),datasets:branches.map((b,j)=>({label:b,data:active.map(r=>r.v[j]),backgroundColor:colors[b],borderRadius:4}))},options:baseOpts()});
 }
-function renderOctoberDetail(){
-  const scope=document.getElementById('octScope'),table=document.getElementById('octSummary'),note=document.getElementById('octNote');
-  let rows=studioStatusRows();
-  const latest=rows.length?Math.max(...rows.map(r=>r.year*12+r.month)):null;
-  if(state.month==='All')rows=rows.filter(r=>r.year*12+r.month===latest);
-  const monthName=m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];
-  const detail=rows.sort((a,b)=>a.year-b.year||a.month-b.month||DATA.branches.indexOf(a.branch)-DATA.branches.indexOf(b.branch)).map(st=>{
-    const r=DATA.monthly.find(x=>x.branch===st.branch&&x.year===st.year&&x.month===st.month);
-    const hf=DATA.diwaliBoxIncome.find(x=>x.branch===st.branch&&x.year===st.year&&x.month===st.month);
-    const hfVerified=st.year===2026&&st.month>=9&&st.month<=11;
-    return {...st,label:monthName(st.month)+" '"+String(st.year).slice(-2),completed:r?.completed??null,amount:r?.amount??null,hf:hfVerified?(hf?.total||0):null,boxes:hfVerified?(hf?.pieces||0):null,ledger:st.regular+st.alumni+st.ojt};
-  });
-  const money=n=>n===null?'N/A':'₹'+num(n), qty=n=>n===null?'N/A':num(n);
-  const total=k=>detail.some(r=>r[k]===null)?null:sum(detail,k);
-  const earning=r=>num(r.regularEarners)+'/'+num(r.regularRecords)+' · '+num(r.alumniEarners)+'/'+num(r.alumniRecords);
-  const earningTotal=()=>num(sum(detail,'regularEarners'))+'/'+num(sum(detail,'regularRecords'))+' · '+num(sum(detail,'alumniEarners'))+'/'+num(sum(detail,'alumniRecords'));
-  scope.textContent=state.month==='All'?(detail.length?'Latest reported month: '+monthName(detail[0].month)+' '+detail[0].year+'. Select a month for historical detail.':'No monthly ledger records for these filters.'):'Selected reporting month(s); source ledger through November 2026.';
-  table.innerHTML='<thead><tr><th>Studio</th><th>Month</th><th>Completed pieces</th><th>Production income</th><th>HF boxes</th><th>HF income</th><th>Total Studio income</th><th>Regular beneficiary income</th><th>Alumni income</th><th>OJT income</th><th>Regular · Alumni earners / records</th></tr></thead><tbody>'+detail.map(r=>'<tr><td>'+r.branch+'</td><td>'+r.label+'</td><td>'+qty(r.completed)+'</td><td>'+money(r.amount)+'</td><td>'+qty(r.boxes)+'</td><td>'+money(r.hf)+'</td><td>'+money(r.ledger)+'</td><td>'+money(r.regular)+'</td><td>'+money(r.alumni)+'</td><td>'+money(r.ojt)+'</td><td>'+earning(r)+'</td></tr>').join('')+(detail.length>1?'<tr class="all-row"><td>All selected</td><td></td><td>'+qty(total('completed'))+'</td><td>'+money(total('amount'))+'</td><td>'+qty(total('boxes'))+'</td><td>'+money(total('hf'))+'</td><td>'+money(total('ledger'))+'</td><td>'+money(total('regular'))+'</td><td>'+money(total('alumni'))+'</td><td>'+money(total('ojt'))+'</td><td>'+earningTotal()+'</td></tr>':'')+'</tbody>';
-  note.textContent=detail.length?'September–October HF boxes are excluded from regular production but included in Studio ledger earnings. November has no separately recorded HF income or pieces; HF breakdown before September is not verified. Earners / records include all numeric ledger rows, including zero earnings in the denominator.':'No verified monthly ledger records for the selected filters.';
-}
 function renderAll(){
   const safe=(n,f)=>{try{f();}catch(e){console.error('Dashboard section failed:',n,e);}};
-  safe('october detail',renderOctoberDetail);safe('summary',renderSummary);safe('kpis',renderKPIs);safe('score',renderScore);
+  safe('summary',renderSummary);safe('kpis',renderKPIs);safe('score',renderScore);
   safe('flow',renderFlow);safe('products',renderProducts);safe('matrix',renderMatrix);
   safe('work-sources',renderSources);safe('value-volume',renderValueVolume);safe('cost',renderCost);
   safe('before-after',renderBeforeAfter);
