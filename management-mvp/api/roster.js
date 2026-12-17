@@ -1,5 +1,6 @@
 'use strict';
 const legacy=require('./index.js');
+const bm=require('../lib/batches.js');
 const {Pool}=require('pg');
 const {verifiedConnectionString}=require('../lib/db-config.js');
 let pool;const db=()=>pool||(pool=new Pool({connectionString:verifiedConnectionString(),max:2,connectionTimeoutMillis:5000}));
@@ -48,7 +49,8 @@ async function run(c,a,b){
  let saved;
  if(isB){
   const code=field(b.code,100),name=field(b.name,200),batch=field(b.batch,100,false),partner=field(b.partner,150,false),category=field(b.category,20);if(!['regular','alumni'].includes(category))fail(400,'Invalid category');
-  const args=[code,name,sid,batch||null,partner||null,category,active];
+  if(old&&(bm.key(old.batch)!==bm.key(batch)||String(old.studio_id)!==String(sid)||old.category!==category))fail(409,'Use Batches to enrol a beneficiary into another batch. Keep prior studio and category history.');
+  const args=[code,name,sid,old?old.batch:(batch||null),partner||null,category,active];
   if(create)saved=(await c.query('INSERT INTO beneficiaries(code,name,studio_id,batch,partner,category,active) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING '+B,args)).rows[0];
   else {
    if(String(old.studio_id)!==String(sid)){
@@ -56,6 +58,7 @@ async function run(c,a,b){
    saved=(await c.query('UPDATE beneficiaries SET code=$1,name=$2,studio_id=$3,batch=$4,partner=$5,category=$6,active=$7 WHERE id=$8 RETURNING '+B,[...args,id])).rows[0];
    if(!active){await c.query('UPDATE app_users SET active=false WHERE role=\'beneficiary\' AND beneficiary_id=$1',[id]);await c.query('DELETE FROM sessions WHERE user_id IN (SELECT id FROM app_users WHERE role=\'beneficiary\' AND beneficiary_id=$1)',[id])}
   }
+   await bm.registerLegacy((sql,params)=>c.query(sql,params),saved,a.id);
  }else{
   const username=field(b.username,100),name=field(b.display_name,200);if(!/^[A-Za-z0-9_.@-]+$/.test(username))fail(400,'Invalid login ID');
   const password=String(b.password||'');

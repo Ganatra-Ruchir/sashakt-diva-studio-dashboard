@@ -53,6 +53,17 @@ const attendanceSQL = `SELECT b.id::text,b.studio_id::text,s.name studio,b.name,
  FROM beneficiaries b JOIN studios s ON s.id=b.studio_id LEFT JOIN attendance a ON a.beneficiary_id=b.id AND a.studio_id=b.studio_id AND a.work_date=$2::date
  LEFT JOIN app_users u ON u.id=a.marked_by WHERE ($1::bigint IS NULL OR b.studio_id=$1) AND b.code NOT LIKE 'DEMO-%'
  AND ((b.active AND s.active) OR a.status IS NOT NULL) ORDER BY s.name,b.name,b.id`;
+// Use recorded enrolments for historical attendance; legacy records have no date.
+const attendanceHistorySQL = `SELECT b.id::text,b.studio_id::text,s.name studio,b.name,b.code,coalesce(h.batch,b.batch) batch,coalesce(h.category,b.category) category,b.active,a.status,a.marked_at,
+ coalesce(nullif(u.display_name,''),u.username::text) marked_by
+ FROM beneficiaries b JOIN studios s ON s.id=b.studio_id
+ LEFT JOIN LATERAL (SELECT d.name batch,e.category FROM diva_batch_enrolments e JOIN diva_batches d ON d.id=e.batch_id
+ WHERE e.beneficiary_id=b.id AND e.studio_id=b.studio_id AND (e.enrolled_on IS NULL OR e.enrolled_on<=$2::date)
+ ORDER BY e.enrolled_on DESC NULLS LAST,e.recorded_at DESC,e.id DESC LIMIT 1) h ON true
+ LEFT JOIN attendance a ON a.beneficiary_id=b.id AND a.studio_id=b.studio_id AND a.work_date=$2::date
+ LEFT JOIN app_users u ON u.id=a.marked_by WHERE ($1::bigint IS NULL OR b.studio_id=$1) AND b.code NOT LIKE 'DEMO-%'
+ AND ((b.active AND s.active AND (h.batch IS NOT NULL OR NOT EXISTS(SELECT 1 FROM diva_batch_enrolments e WHERE e.beneficiary_id=b.id AND e.studio_id=b.studio_id))) OR a.status IS NOT NULL)
+ ORDER BY s.name,b.name,b.id`;
 const activitiesSQL = `SELECT a.id::text,a.studio_id::text,s.name studio,a.title,a.notes,l.created_at,coalesce(nullif(u.display_name,''),u.username::text) actor
  FROM studio_activities a JOIN studios s ON s.id=a.studio_id
  LEFT JOIN LATERAL (SELECT actor_id,created_at FROM audit_log WHERE action='daily_activity' AND entity_id=a.id::text ORDER BY id DESC LIMIT 1) l ON true
@@ -62,7 +73,7 @@ const remarksSQL = `SELECT r.studio_id::text,s.name studio,b.name,b.code,r.remar
  JOIN studios s ON s.id=r.studio_id LEFT JOIN app_users u ON u.id=r.updated_by
  WHERE ($1::bigint IS NULL OR r.studio_id=$1) AND r.work_date=$2::date AND r.remark<>'' ORDER BY r.updated_at DESC`;
 async function dailyMonitor(q,studio,day){
- const [orders,attendance,activities,remarks]=await Promise.all([ordersSQL,attendanceSQL,activitiesSQL,remarksSQL].map(sql=>q(sql,[studio,day])));
+ const [orders,attendance,activities,remarks]=await Promise.all([ordersSQL,attendanceHistorySQL,activitiesSQL,remarksSQL].map(sql=>q(sql,[studio,day])));
  return {day,orders:orders.rows,attendance:attendance.rows,activities:activities.rows,remarks:remarks.rows};
 }
-module.exports={dailyMonitor,ordersSQL,attendanceSQL,activitiesSQL,remarksSQL};
+module.exports={dailyMonitor,ordersSQL,attendanceSQL,attendanceHistorySQL,activitiesSQL,remarksSQL};

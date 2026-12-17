@@ -178,3 +178,19 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root .dm-more-orders{border:0!important;background:transparent!important;margin:0!important;padding:0!important}
 #root .dm-more-orders>summary{font-size:12px!important;font-weight:700;color:#145c36!important;padding:9px!important;cursor:pointer;border:1px solid var(--dm-border);border-radius:8px}
 #root .dm-more-content{display:grid;gap:9px;margin-top:9px}
+#root .batch-manager{min-width:0!important}
+#root .batch-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:10px}
+#root .batch-toolbar>*{min-width:0}
+#root .batch-toolbar :is(input,select,button){width:100%;margin:4px 0 0!important;min-height:40px}
+#root .batch-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+#root .batch-cards .batch-card{display:flex;flex-direction:column;gap:5px;align-items:start;border:1px solid #d4d6d8!important;background:#fafafb!important;color:#171719!important;text-align:left;padding:12px!important;margin:0!important}
+#root .batch-card.selected{border-color:#169447!important;background:#eaf7ee!important}
+#root .batch-card span,#root .batch-members small{display:block;font-size:12px;color:#62666a}
+#root .batch-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+#root .batch-members>div{padding:10px;border:1px solid #dbdee1;border-radius:8px}
+#root .batch-msg[data-kind=error]{color:#923d32}
+#root .batch-msg[data-kind=success]{color:#12663a}
+@media(max-width:760px){#root .batch-toolbar{grid-template-columns:1fr}#root .batch-members{grid-template-columns:1fr}}
+#root .dm-batch-scope{display:flex;margin:0 0 6px}
+#root .dm-batch-scope label{display:flex;align-items:center;gap:8px;font-weight:650}
+#root .dm-batch-scope select{min-width:130px;max-width:240px;margin:0!important;min-height:34px!important}
