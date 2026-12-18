@@ -207,3 +207,7 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root .layout:is(.admin-layout,.owner-layout) .owner-tabs{margin-bottom:12px}
 #root .layout:is(.admin-layout,.owner-layout) .owner-tabs>button.selected{background:#25282b!important;color:#fff!important;border-color:#25282b!important;box-shadow:none!important}
 @media(min-width:761px){#root .layout:is(.admin-layout,.owner-layout) .sidebar{position:sticky!important;max-height:calc(100vh - 12px);overflow:auto}}
+#root .dm-batch-scope label{width:auto!important;white-space:nowrap!important;overflow-wrap:normal!important;gap:10px}
+#root .dm-batch-scope label>span{flex:0 0 auto;white-space:nowrap!important}
+#root .dm-batch-scope select{width:clamp(130px,25vw,210px)!important;flex:0 0 auto}
+@media(min-width:761px){#root .layout:is(.admin-layout,.owner-layout) .workspace{max-width:none!important;width:100%!important;margin:0!important}}

@@ -19,5 +19,6 @@ assert.match(overview,/Pieces completed[\s\S]*?30/);
 assert.match(overview,/Completed: 20, Pending: 45, Storage: 30, Historical adjustments: 5/);
 assert.match(overview,/Work distributed · Vendor A/);
 assert.match(render({...r,orders:[...r.orders,...r.orders.map((o,i)=>({...o,id:String(i+10)}))]}),/View all 4 orders/);
-console.log('15 daily monitor regression assertions passed');
+const attOnly=render(r,{},[{id:'1',name:'Narol',active:true}],'attendance');assert.match(attOnly,/View beneficiary attendance/);assert.doesNotMatch(attOnly,/Work orders|Pieces completed/);
+console.log('17 daily monitor regression assertions passed');
 module.exports=r;
