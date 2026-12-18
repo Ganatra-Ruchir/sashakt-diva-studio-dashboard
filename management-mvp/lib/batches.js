@@ -95,19 +95,31 @@ async function detail(q,b){
 async function profile(q,b){
  const bid=ident(b.batch_id),pid=ident(b.beneficiary_id);
  const page=Number(b.page||0);if(!Number.isSafeInteger(page)||page<0||page>10000)bad(400,'Invalid page');
- const d=(await detail(q,{batch_id:bid}));const person=d.people.find(x=>x.id===pid);if(!person)bad(404,'Beneficiary not found in this batch');
- const from=` FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key WHERE f.beneficiary_id=$2 AND NOT f.is_demo`;
- const summary=(await q('SELECT count(*)::int records,count(DISTINCT f.work_date)::int work_days,min(f.work_date)::text first_work,max(f.work_date)::text last_work,sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces'+from,[bid,pid])).rows[0];
- const monthly=(await q("SELECT to_char(f.work_date,'YYYY-MM') AS \"month\",sum(f.earned)::text income,sum(f.accepted)::int pieces"+from+" GROUP BY 1 ORDER BY 1",[bid,pid])).rows;
- const rows=(await q(`SELECT f.work_date::text,v.name vendor,p.name product,f.accepted pieces,f.rejected,f.rate::text,f.earned::text
- FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key
- JOIN vendors v ON v.id=f.vendor_id JOIN products p ON p.id=f.product_id WHERE f.beneficiary_id=$2 AND NOT f.is_demo
- ORDER BY f.work_date DESC,f.allocation_id DESC LIMIT 50 OFFSET $3`,[bid,pid,page*50])).rows;
- const attendance=(await q(`SELECT count(*)::int marked,count(*) FILTER(WHERE a.status='present')::int present
+ const validDate=v=>{const x=String(v||'').trim();if(x&&(!/^\d{4}-\d{2}-\d{2}$/.test(x)||Number.isNaN(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x))bad(400,'Enter a valid date');return x||null};
+ const start=validDate(b.start_date),end=validDate(b.end_date),product=b.product_id?ident(b.product_id):null;
+ if(start&&end&&start>end)bad(400,'Start date must be before end date');
+ const search=String(b.search||'').trim().slice(0,100);
+ const d=await detail(q,{batch_id:bid});const person=d.people.find(x=>x.id===pid);if(!person)bad(404,'Beneficiary not found in this batch');
+ const base=` FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key JOIN vendors v ON v.id=f.vendor_id JOIN products p ON p.id=f.product_id WHERE f.beneficiary_id=$2 AND NOT f.is_demo`;
+ const from=base+" AND ($3::date IS NULL OR f.work_date >= $3) AND ($4::date IS NULL OR f.work_date <= $4) AND ($5::bigint IS NULL OR f.product_id=$5)";
+ const params=[bid,pid,start,end,product];
+ const summary=(await q('SELECT count(*)::int records,count(DISTINCT f.work_date)::int work_days,min(f.work_date)::text first_work,max(f.work_date)::text last_work,sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces'+from,params)).rows[0];
+ const monthly=(await q("SELECT to_char(f.work_date,'YYYY-MM') AS \"month\",sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces,count(DISTINCT f.work_date)::int work_days"+from+" GROUP BY 1 ORDER BY 1",params)).rows;
+ const products=(await q("SELECT p.name,coalesce(sum(f.accepted),0)::int pieces"+from+" GROUP BY p.name ORDER BY pieces DESC,p.name",params)).rows;
+ const vendors=(await q("SELECT v.name,sum(f.earned)::text income"+from+" GROUP BY v.name ORDER BY sum(f.earned) DESC NULLS LAST,v.name",params)).rows;
+ const product_options=(await q("SELECT DISTINCT p.id::text,p.name"+base+" ORDER BY p.name",[bid,pid])).rows;
+ const searchClause=" AND ($6::text='' OR strpos(lower(v.name),lower($6))>0 OR strpos(lower(p.name),lower($6))>0)";
+ const log_records=search?(await q('SELECT count(*)::int records'+from+searchClause,[...params,search])).rows[0].records:summary.records;
+ const rows=(await q(`SELECT f.work_date::text,v.name vendor,p.name product,f.accepted pieces,f.rate::text,f.earned::text,
+ (SELECT sum(a.pieces)::int FROM studio_work_assignments a WHERE a.studio_id=f.studio_id AND a.beneficiary_id=f.beneficiary_id
+ AND (a.production_id=f.production_id OR EXISTS(SELECT 1 FROM studio_work_progress g WHERE g.assignment_id=a.id AND g.production_id=f.production_id))) assigned`+from+searchClause+" ORDER BY f.work_date DESC,f.allocation_id DESC LIMIT 50 OFFSET $7",[...params,search,page*50])).rows;
+ const attendance_monthly=(await q(`SELECT to_char(a.work_date,'YYYY-MM') AS "month",count(*)::int marked,count(*) FILTER(WHERE a.status='present')::int present
  FROM attendance a JOIN diva_batches d ON d.id=$1 AND d.studio_id=a.studio_id
  JOIN LATERAL (SELECT e.batch_id FROM diva_batch_enrolments e WHERE e.beneficiary_id=a.beneficiary_id AND e.studio_id=a.studio_id AND (e.enrolled_on IS NULL OR e.enrolled_on<=a.work_date)
- ORDER BY e.enrolled_on DESC NULLS LAST,e.recorded_at DESC,e.id DESC LIMIT 1) h ON h.batch_id=d.id WHERE a.beneficiary_id=$2`,[bid,pid])).rows[0];
- return {batch:d.batch,person,summary,monthly,rows,attendance,page};
+ ORDER BY e.enrolled_on DESC NULLS LAST,e.recorded_at DESC,e.id DESC LIMIT 1) h ON h.batch_id=d.id WHERE a.beneficiary_id=$2
+ AND ($3::date IS NULL OR a.work_date >= $3) AND ($4::date IS NULL OR a.work_date <= $4) GROUP BY 1 ORDER BY 1`,[bid,pid,start,end])).rows;
+ const attendance=attendance_monthly.reduce((a,r)=>({marked:a.marked+Number(r.marked),present:a.present+Number(r.present)}),{marked:0,present:0});
+ return {batch:d.batch,person,summary,monthly,products,vendors,product_options,rows,attendance,attendance_monthly,log_records,page};
 }
 const nameKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
 async function addRoster(q,u,b){
