@@ -263,9 +263,39 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 
 /* Studio management is available from Studio Monitor; no duplicate dashboard. */
 #root #studioMonitorManagement{margin:0 0 12px}
-#root #studioMonitorManagement .studio-monitor-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
-#root #studioMonitorManagement .studio-monitor-actions>button{width:auto;min-height:36px;padding:8px 13px;margin:0}
+#root #dailyMonitor .studio-monitor-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+#root #dailyMonitor .studio-monitor-actions>button{width:auto;min-height:36px;padding:8px 13px;margin:0}
 #root #monitorStudioCreate[hidden]{display:none!important}
 #root #monitorStudioCreate:not([hidden]){margin-top:10px}
 #root #monitorStudioCreate .studio-create{margin:0}
 #root #monitorStudioCreate form :is(input,select){width:100%}
+
+/* Individual beneficiary analytics: compact 2-column layout, scoped to Batches. */
+#root #batchManagement .bm-person-title{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#root #batchManagement .bm-profile-filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+#root #batchManagement .bm-profile-filters label{flex:0 1 155px}
+#root #batchManagement .bm-profile-filters :is(input,select){min-height:36px;margin:4px 0 0}
+#root #batchManagement .bm-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#root #batchManagement .bm-analytics-panel{min-width:0;padding:12px}
+#root #batchManagement .bm-analytics-panel h2{margin:0 0 8px;font-size:15px}
+#root #batchManagement .bm-analytics-panel .bm-chart{height:170px}
+#root #batchManagement .bm-analytics-panel .bm-bar-space{height:122px}
+#root #batchManagement .bm-trend{width:100%;height:160px;display:block}
+#root #batchManagement .bm-trend text{font-size:11px;fill:#45484a}
+#root #batchManagement .bm-rank-scroll{max-height:230px;overflow:auto;display:grid;gap:9px;padding:4px 0}
+#root #batchManagement .bm-rank{display:grid;grid-template-columns:minmax(70px,115px) minmax(70px,1fr) minmax(55px,auto);align-items:center;gap:8px;font-size:12px}
+#root #batchManagement .bm-rank>span{overflow-wrap:anywhere}
+#root #batchManagement .bm-rank-track{height:12px;border-radius:3px;background:var(--dm-soft);overflow:hidden}
+#root #batchManagement .bm-rank-track i{height:100%;display:block;background:var(--dm-green);border-radius:3px}
+#root #batchManagement .bm-rank strong{text-align:right;white-space:nowrap}
+#root #batchManagement .bm-monthly-table{border:0;box-shadow:none;border-radius:6px;max-height:230px}
+#root #batchManagement .bm-monthly-table :is(th,td){padding:7px;font-size:12px}
+#root #batchManagement .bm-log-search{display:flex;align-items:center;gap:7px;flex:0 1 360px}
+#root #batchManagement .bm-log-search input{margin:0}
+#root #batchManagement .bm-log>.bm-meta{margin:8px 0 0}
+@media(max-width:1050px){#root #batchManagement .bm-analytics-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#root #batchManagement .bm-profile-filters label{flex:1 1 130px}#root #batchManagement .bm-log-search{flex-basis:100%}}
+
+#root #studioMonitorManagement:has(#monitorStudioCreate[hidden]){display:none}
+#root #dailyMonitor .dm-top:has(.studio-monitor-actions){flex-wrap:wrap}
+#root #dailyMonitor .studio-monitor-actions{margin-left:auto}
