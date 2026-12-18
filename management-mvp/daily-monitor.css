@@ -211,3 +211,52 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root .dm-batch-scope label>span{flex:0 0 auto;white-space:nowrap!important}
 #root .dm-batch-scope select{width:clamp(130px,25vw,210px)!important;flex:0 0 auto}
 @media(min-width:761px){#root .layout:is(.admin-layout,.owner-layout) .workspace{max-width:none!important;width:100%!important;margin:0!important}}
+
+/* Batches: reuse the production monitor's controls, cards and palette. */
+#root #batchManagement{display:grid;gap:12px}
+#root #batchManagement .bm-head,#root #batchManagement .bm-title,#root #batchManagement .bm-studio-group{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#root #batchManagement .bm-studio-group{justify-content:flex-start;flex:1}
+#root #batchManagement .bm-studio-group>strong{font-size:13px}
+#root #batchManagement .bm-studios{flex:0 1 auto;max-width:100%}
+#root #batchManagement button{width:auto;min-height:36px;margin:0}
+#root #batchManagement .bm-metrics{grid-template-columns:repeat(var(--bm-cols),minmax(0,1fr));margin:0}
+#root #batchManagement .bm-metrics .dm-kpi{min-height:82px}
+#root #batchManagement .bm-metrics .dm-kpi strong{font-size:clamp(16px,1.8vw,24px)}
+#root #batchManagement .bm-scroll{overflow:auto;padding:0;max-width:100%}
+#root #batchManagement .bm-scroll table{margin:0;width:100%;border-collapse:collapse;white-space:nowrap}
+#root #batchManagement .bm-scroll :is(th,td){padding:11px 12px;border-bottom:1px solid var(--dm-border);text-align:left}
+#root #batchManagement .bm-scroll th{font-size:12px;background:var(--dm-soft);color:#45484a}
+#root #batchManagement .bm-scroll tbody tr:last-child td{border-bottom:0}
+#root #batchManagement .bm-click-row{cursor:pointer}
+#root #batchManagement .bm-click-row:hover{background:var(--dm-soft)}
+#root #batchManagement .bm-text-button{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;padding:0!important;min-height:24px!important;font-weight:650;text-align:left}
+#root #batchManagement .bm-chevron{color:var(--dm-muted);width:30px}
+#root #batchManagement .bm-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--dm-muted)}
+#root #batchManagement .bm-meta{font-size:12px;color:var(--dm-muted)}
+#root #batchManagement .bm-heading{font-size:clamp(19px,2vw,25px)}
+#root #batchManagement .bm-search{flex:1 1 240px;max-width:480px}
+#root #batchManagement .bm-search input{margin:0}
+#root #batchManagement .bm-panel h2,#root #batchManagement .bm-log h2{margin:0 0 10px}
+#root #batchManagement .bm-form-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#root #batchManagement .bm-form-fields input{display:block;width:100%}
+#root #batchManagement .bm-roster-table{border-radius:8px;box-shadow:none}
+#root #batchManagement .bm-roster-table input{min-width:110px;margin:0;width:100%}
+#root #batchManagement .bm-roster-table td:nth-child(2){min-width:180px}
+#root #batchManagement .bm-roster-table td:nth-child(3){min-width:130px}
+#root #batchManagement .bm-roster-table td:nth-child(5){white-space:normal;min-width:140px;font-size:12px;color:var(--dm-muted)}
+#root #batchManagement .bm-roster-add,#root #batchManagement .bm-pager{margin-top:10px}
+#root #batchManagement .bm-save,#root #batchManagement .bm-pager,#root #batchManagement .bm-record-links{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+#root #batchManagement .bm-record-links button{font-size:12px;min-height:30px}
+#root #batchManagement .bm-chart-scroll{overflow:auto}
+#root #batchManagement .bm-chart{position:relative;height:190px;min-width:300px;display:grid;grid-template-columns:1fr;padding-left:82px;padding-top:22px}
+#root #batchManagement .bm-chart-grid{position:absolute;inset:22px 0 26px 0;display:flex;flex-direction:column;justify-content:space-between}
+#root #batchManagement .bm-chart-grid>div{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--dm-muted)}
+#root #batchManagement .bm-chart-grid span{width:74px;text-align:right}
+#root #batchManagement .bm-chart-grid i{height:1px;background:var(--dm-border);flex:1}
+#root #batchManagement .bm-bars{position:relative;display:grid;grid-template-columns:repeat(var(--bm-months),minmax(54px,1fr));gap:8px;min-width:0}
+#root #batchManagement .bm-bar-col{display:flex;flex-direction:column;align-items:center;font-size:11px;text-align:center;gap:5px}
+#root #batchManagement .bm-bar-space{height:142px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+#root #batchManagement .bm-bar{position:relative;width:75%;max-width:80px;background:var(--dm-green);border-radius:4px 4px 0 0}
+#root #batchManagement .bm-bar b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:#222629;white-space:nowrap}
+@media(max-width:1000px){#root #batchManagement .bm-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#root #batchManagement .bm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#root #batchManagement .bm-form-fields{grid-template-columns:1fr}#root #batchManagement .bm-studio-group{flex-basis:100%}#root #batchManagement .bm-scroll :is(th,td){padding:9px}}
