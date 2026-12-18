@@ -18,7 +18,10 @@ async function list(q){
 }
 async function create(q,u,b){
  const sid=ident(b.studio_id),name=clean(b.name,100);if(!key(name))bad(400,'Enter a batch name');if(!(await q('SELECT 1 FROM studios WHERE id=$1 AND active',[sid])).rowCount)bad(400,'Choose an active studio');
- const r=await q('INSERT INTO diva_batches(studio_id,name,created_by) VALUES($1,$2,$3) ON CONFLICT(studio_id,name_key) DO NOTHING RETURNING id::text',[sid,name,u.id]);
+ const start=String(b.start_date||'').trim(),programme=String(b.programme||'').trim();
+ if(start&&(!/^\d{4}-\d{2}-\d{2}$/.test(start)||Number.isNaN(Date.parse(start))||new Date(start).toISOString().slice(0,10)!==start))bad(400,'Enter a valid batch start date');
+ if(programme.length>150)bad(400,'Programme is too long');
+ const r=await q('INSERT INTO diva_batches(studio_id,name,created_by,start_date,programme) VALUES($1,$2,$3,$4,$5) ON CONFLICT(studio_id,name_key) DO NOTHING RETURNING id::text',[sid,name,u.id,start||null,programme||null]);
  if(!r.rowCount)bad(409,'That batch already exists in this studio');return {ok:true,batch_id:r.rows[0].id};
 }
 async function enrol(q,u,b){
@@ -66,7 +69,7 @@ async function overview(q,b){
  SELECT d.id,sum(f.accepted)::int pieces,sum(f.earned)::text income,count(DISTINCT f.beneficiary_id)::int workers
  FROM diva_batches d JOIN diva_production_fact f ON f.studio_id=d.studio_id AND ${workKey}=d.name_key AND NOT f.is_demo
  WHERE d.studio_id=$1 GROUP BY d.id
- ) SELECT d.id::text,d.name,d.studio_id::text,r.enrolled,r.alumni,r.active,coalesce(w.pieces,0) pieces,w.income,coalesce(w.workers,0) workers
+ ) SELECT d.id::text,d.name,d.studio_id::text,d.start_date::text,d.programme,r.enrolled,r.alumni,r.active,coalesce(w.pieces,0) pieces,w.income,coalesce(w.workers,0) workers
  FROM diva_batches d JOIN roster r ON r.id=d.id LEFT JOIN work w ON w.id=d.id
  WHERE d.studio_id=$1 ORDER BY d.created_at DESC,d.id DESC`,[sid])).rows;
  const unique=(await q('SELECT count(DISTINCT beneficiary_id)::int people FROM diva_batch_enrolments WHERE studio_id=$1',[sid])).rows[0];
@@ -74,7 +77,7 @@ async function overview(q,b){
 }
 async function detail(q,b){
  const bid=ident(b.batch_id);
- const batch=(await q('SELECT d.id::text,d.studio_id::text,d.name,s.name studio FROM diva_batches d JOIN studios s ON s.id=d.studio_id WHERE d.id=$1',[bid])).rows[0];
+ const batch=(await q('SELECT d.id::text,d.studio_id::text,d.name,d.start_date::text,d.programme,s.name studio FROM diva_batches d JOIN studios s ON s.id=d.studio_id WHERE d.id=$1',[bid])).rows[0];
  if(!batch)bad(404,'Batch not found');
  const rows=(await q(`WITH selected AS (SELECT * FROM diva_batches WHERE id=$1), work AS (
  SELECT f.beneficiary_id,sum(f.accepted)::int pieces,sum(f.earned)::text income,count(DISTINCT f.work_date)::int work_days,max(f.work_date)::text last_work
@@ -86,14 +89,15 @@ async function detail(q,b){
  JOIN selected d ON true JOIN beneficiaries p ON p.id=ids.beneficiary_id AND p.studio_id=d.studio_id
  LEFT JOIN membership m ON m.beneficiary_id=p.id LEFT JOIN diva_batches origin ON origin.id=m.origin_batch_id
  LEFT JOIN work w ON w.beneficiary_id=p.id WHERE p.code NOT LIKE 'DEMO-%' ORDER BY p.name,p.id`,[bid])).rows;
- return {batch,people:rows};
+ const stats=(await q(`SELECT count(DISTINCT f.work_date)::int work_days FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND f.studio_id=d.studio_id AND ${workKey}=d.name_key WHERE NOT f.is_demo`,[bid])).rows[0];
+ return {batch,people:rows,work_days:stats.work_days};
 }
 async function profile(q,b){
  const bid=ident(b.batch_id),pid=ident(b.beneficiary_id);
  const page=Number(b.page||0);if(!Number.isSafeInteger(page)||page<0||page>10000)bad(400,'Invalid page');
  const d=(await detail(q,{batch_id:bid}));const person=d.people.find(x=>x.id===pid);if(!person)bad(404,'Beneficiary not found in this batch');
  const from=` FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key WHERE f.beneficiary_id=$2 AND NOT f.is_demo`;
- const summary=(await q('SELECT count(*)::int records,count(DISTINCT f.work_date)::int work_days,sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces'+from,[bid,pid])).rows[0];
+ const summary=(await q('SELECT count(*)::int records,count(DISTINCT f.work_date)::int work_days,min(f.work_date)::text first_work,max(f.work_date)::text last_work,sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces'+from,[bid,pid])).rows[0];
  const monthly=(await q("SELECT to_char(f.work_date,'YYYY-MM') AS \"month\",sum(f.earned)::text income,sum(f.accepted)::int pieces"+from+" GROUP BY 1 ORDER BY 1",[bid,pid])).rows;
  const rows=(await q(`SELECT f.work_date::text,v.name vendor,p.name product,f.accepted pieces,f.rejected,f.rate::text,f.earned::text
  FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key
@@ -109,7 +113,7 @@ const nameKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
 async function addRoster(q,u,b){
  const bid=ident(b.batch_id),rows=b.roster;
  if(!Array.isArray(rows)||!rows.length||rows.length>150)bad(400,'Add 1–150 beneficiaries');
- const d=(await q('SELECT id::text,studio_id::text FROM diva_batches WHERE id=$1 FOR UPDATE',[bid])).rows[0];if(!d)bad(404,'Batch not found');
+ const d=(await q('SELECT id::text,studio_id::text,programme FROM diva_batches WHERE id=$1 FOR UPDATE',[bid])).rows[0];if(!d)bad(404,'Batch not found');
  const seen=new Set(),results=[];
  for(const row of rows){
   const code=clean(row.code,100),name=clean(row.name,200),ck=code.toLowerCase();
@@ -121,7 +125,7 @@ async function addRoster(q,u,b){
   const existing=matches[0];
   if(existing&&existing.studio_id!==d.studio_id)bad(409,'Code '+code+' belongs to another studio; use a unique code for this studio');
   if(existing&&nameKey(existing.name)!==nameKey(name))bad(409,'Code '+code+' belongs to '+existing.name+'; correct the name to avoid merging different people');
-  const r=await enrol(q,u,existing?{batch_id:bid,beneficiary_id:existing.id}:{batch_id:bid,code,name,partner:row.partner||''});results.push(r);
+  const r=await enrol(q,u,existing?{batch_id:bid,beneficiary_id:existing.id}:{batch_id:bid,code,name,partner:row.partner||d.programme||''});results.push(r);
  }
  return {ok:true,batch_id:bid,results};
 }
