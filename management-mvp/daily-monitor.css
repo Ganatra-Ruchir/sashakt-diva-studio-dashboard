@@ -260,3 +260,12 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root #batchManagement .bm-bar b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:#222629;white-space:nowrap}
 @media(max-width:1000px){#root #batchManagement .bm-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#root #batchManagement .bm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#root #batchManagement .bm-form-fields{grid-template-columns:1fr}#root #batchManagement .bm-studio-group{flex-basis:100%}#root #batchManagement .bm-scroll :is(th,td){padding:9px}}
+
+/* Studio management is available from Studio Monitor; no duplicate dashboard. */
+#root #studioMonitorManagement{margin:0 0 12px}
+#root #studioMonitorManagement .studio-monitor-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+#root #studioMonitorManagement .studio-monitor-actions>button{width:auto;min-height:36px;padding:8px 13px;margin:0}
+#root #monitorStudioCreate[hidden]{display:none!important}
+#root #monitorStudioCreate:not([hidden]){margin-top:10px}
+#root #monitorStudioCreate .studio-create{margin:0}
+#root #monitorStudioCreate form :is(input,select){width:100%}
