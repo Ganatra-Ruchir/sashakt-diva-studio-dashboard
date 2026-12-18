@@ -94,7 +94,7 @@ async function profile(q,b){
  const d=(await detail(q,{batch_id:bid}));const person=d.people.find(x=>x.id===pid);if(!person)bad(404,'Beneficiary not found in this batch');
  const from=` FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key WHERE f.beneficiary_id=$2 AND NOT f.is_demo`;
  const summary=(await q('SELECT count(*)::int records,count(DISTINCT f.work_date)::int work_days,sum(f.earned)::text income,coalesce(sum(f.accepted),0)::int pieces'+from,[bid,pid])).rows[0];
- const monthly=(await q("SELECT to_char(f.work_date,'YYYY-MM') month,sum(f.earned)::text income,sum(f.accepted)::int pieces"+from+" GROUP BY 1 ORDER BY 1",[bid,pid])).rows;
+ const monthly=(await q("SELECT to_char(f.work_date,'YYYY-MM') AS \"month\",sum(f.earned)::text income,sum(f.accepted)::int pieces"+from+" GROUP BY 1 ORDER BY 1",[bid,pid])).rows;
  const rows=(await q(`SELECT f.work_date::text,v.name vendor,p.name product,f.accepted pieces,f.rejected,f.rate::text,f.earned::text
  FROM diva_production_fact f JOIN diva_batches d ON d.id=$1 AND d.studio_id=f.studio_id AND ${workKey}=d.name_key
  JOIN vendors v ON v.id=f.vendor_id JOIN products p ON p.id=f.product_id WHERE f.beneficiary_id=$2 AND NOT f.is_demo
