@@ -211,3 +211,32 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root .dm-batch-scope label>span{flex:0 0 auto;white-space:nowrap!important}
 #root .dm-batch-scope select{width:clamp(130px,25vw,210px)!important;flex:0 0 auto}
 @media(min-width:761px){#root .layout:is(.admin-layout,.owner-layout) .workspace{max-width:none!important;width:100%!important;margin:0!important}}
+/* Batch drill-down uses the existing Studio Monitor monochrome palette. */
+#root .batch-manager .bm-head,#root .batch-manager .bm-title,#root .batch-manager .bm-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#root .batch-manager .bm-studios{display:flex;gap:4px;padding:4px;background:#e5e7eb;border:1px solid #d6d8dc;border-radius:12px;overflow:auto;max-width:100%}
+#root .batch-manager .bm-studios button{width:auto!important;margin:0!important;white-space:nowrap;background:transparent!important;color:#161719!important;border:1px solid transparent!important;border-radius:8px!important;min-height:36px;padding:7px 12px}
+#root .batch-manager .bm-studios button[aria-pressed=true],#root .batch-manager button:not(.secondary):not([aria-pressed]){background:#222427!important;color:#fff!important;border-color:#111!important}
+#root .batch-manager button{width:auto!important;margin:0!important;min-height:34px;font-size:13px}
+#root .batch-manager .bm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px}
+#root .batch-manager .bm-metrics>div{min-width:0;padding:12px;border:1px solid #d8dadd;background:#fafafb;border-radius:12px;display:grid;gap:6px}
+#root .batch-manager .bm-metrics span{font-size:12px;color:#62666a;font-weight:650}
+#root .batch-manager .bm-metrics strong{font-size:clamp(19px,2vw,28px);overflow-wrap:anywhere;line-height:1.15}
+#root .batch-manager .bm-panel{padding:14px;border:1px solid #d8dadd;background:#fff;border-radius:13px;margin-bottom:12px;min-width:0}
+#root .batch-manager .bm-panel h2,#root .batch-manager .bm-title h2{font-size:18px;margin:0 0 12px;line-height:1.3}
+#root .batch-manager .bm-title h2{margin:0}
+#root .batch-manager .bm-title small{color:#62666a;font-size:13px}
+#root .batch-manager .bm-scroll{overflow-x:auto;max-width:100%;margin-bottom:10px}
+#root .batch-manager table{width:100%;border-collapse:collapse;min-width:620px}
+#root .batch-manager th,#root .batch-manager td{padding:10px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid #e7e8eb;font-size:13px}
+#root .batch-manager th{background:#f0f1f3;font-weight:700}
+#root .batch-manager td button.secondary{padding:3px 7px;text-align:left;background:transparent!important;border-color:#d8dadd!important;color:#222427!important}
+#root .batch-manager td input{min-width:120px;margin:0!important;min-height:36px}
+#root .batch-manager td small{display:block;color:#62666a;font-size:11px;white-space:normal}
+#root .batch-manager .bm-status{display:inline-block;background:#e5e7eb;color:#25282b;border:1px solid #d6d8dc;padding:3px 7px;font-size:11px;font-weight:650;border-radius:6px}
+#root .batch-manager .bm-crumb{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+#root .batch-manager .bm-head input{flex:1;min-width:160px;margin:0!important}
+#root .batch-manager .bm-chart{display:grid;gap:10px}
+#root .batch-manager .bm-chart>div{display:grid;grid-template-columns:68px minmax(0,1fr) 95px;align-items:center;gap:8px;font-size:12px}
+#root .batch-manager .bm-track{background:#e5e7eb;border-radius:5px;height:12px;overflow:hidden}
+#root .batch-manager .bm-track i{display:block;height:100%;background:#169447;border-radius:5px}
+@media(max-width:760px){#root .batch-manager .bm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#root .batch-manager .bm-head>*{max-width:100%}#root .batch-manager .bm-panel{padding:10px}#root .batch-manager th,#root .batch-manager td{padding:8px 6px}}
