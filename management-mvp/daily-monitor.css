@@ -299,3 +299,12 @@ body:has(#root .layout:is(.admin-layout,.owner-layout))>header #logout{backgroun
 #root #studioMonitorManagement:has(#monitorStudioCreate[hidden]){display:none}
 #root #dailyMonitor .dm-top:has(.studio-monitor-actions){flex-wrap:wrap}
 #root #dailyMonitor .studio-monitor-actions{margin-left:auto}
+
+/* Studio creation: generated credentials and visible result. */
+#root #studioMonitorManagement:has(#monitorStudioCreate[hidden]):not(:has(#monitorStudioResult:not([hidden]))){display:none}
+#root #studioMonitorManagement:has(#monitorStudioResult:not([hidden])){display:block}
+#root #monitorStudioResult[hidden],#root #monitorStudioCreate [data-studio-error][hidden]{display:none!important}
+#root #studioMonitorManagement .studio-password-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#root #studioMonitorManagement .studio-password-row input{flex:1 1 150px;min-width:0;margin:0}
+#root #studioMonitorManagement .studio-password-row button{width:auto;min-height:36px;margin:0;padding:7px 10px}
+#root #studioMonitorManagement .studio-form-error{color:#a12d2d;background:#fff0ef;padding:8px 10px;border-radius:6px;margin:8px 0}
