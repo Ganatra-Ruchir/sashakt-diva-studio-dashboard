@@ -1,6 +1,3 @@
-# FUNC-01: run the project's own checks on every pull request and every push to main.
-# To make it a merge gate: Settings -> Branches -> add a rule for main -> "Require status checks
-# to pass" -> select "npm test".
 name: Tests
 on:
   pull_request:
@@ -12,16 +9,22 @@ jobs:
   test:
     name: npm test
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: management-mvp
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: management-mvp/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm run test:next
+      - run: npm run build
+
+      - run: npm run test:routes

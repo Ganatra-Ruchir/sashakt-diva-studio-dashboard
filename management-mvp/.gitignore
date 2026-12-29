@@ -7,3 +7,5 @@ public/
 *.log
 *.xlsx
 *.csv
+
+.next/

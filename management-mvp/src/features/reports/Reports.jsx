@@ -1,0 +1,14 @@
+import React,{useState} from 'react';
+import {useSession} from '../../client/session';
+import {istToday,downloadReport} from '../../client/api';
+import {useQuery} from '../../components/use-query';
+import {StudioSelect} from '../../components/studio-select';
+import {Heading,Field,ErrorMessage,Busy,DataTable,Metric,currency} from '../../components/ui';
+export default function Reports({work=false}){
+ const {data,user}=useSession(),[month,setMonth]=useState(()=>istToday().slice(0,7)),[studio,setStudio]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const q=useQuery(work?'admin_orders':'admin_live_dashboard',{month:month+'-01',studio_id:studio,...(work?{state:'all'}:{batch:''})});
+ const rows=q.data?.rows||[],total=k=>rows.reduce((sum,r)=>sum+Number(r[k]||0),0);
+ async function exportMonthly(){setBusy(true);setError('');try{const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10),end=last>istToday()?istToday():last;await downloadReport({start:month+'-01',end,studio_id:studio,format:'all'})}catch(e){setError(e.message)}finally{setBusy(false)}}
+ const columns=work?[{key:'received',label:'Received'},{key:'studio',label:'Studio'},{key:'vendor',label:'Vendor'},{key:'product',label:'Product'},{key:'received_pieces',label:'Received pieces'},{key:'accepted',label:'Completed'},{key:'status',label:'Status'}]:[{key:'studio',label:'Studio'},{key:'beneficiaries',label:'Beneficiaries'},{key:'earners',label:'Earners'},{key:'earnings',label:'Earnings',render:r=>currency(r.earnings)},{key:'pieces',label:'Pieces'},{key:'present',label:'Present marks'}];
+ return <><Heading title={work?'Work & vendors':'Monthly performance'} description={work?'Received work orders and production status.':'Recorded earnings and attendance, by studio.'} action={work?<a className="button primary" href="/legacy/index.html">Full work operations ↗</a>:user.role==='owner'&&<button className="primary" onClick={exportMonthly} disabled={busy}>{busy?'Preparing…':'Export Excel'}</button>}/><section className="filters"><Field label="Month"><input type="month" value={month} max={istToday().slice(0,7)} onChange={e=>e.target.value&&setMonth(e.target.value)}/></Field><Field label="Studio"><StudioSelect studios={data.studios} value={studio} onChange={setStudio} all includeInactive={!work}/></Field></section><ErrorMessage error={error||q.error}/>{q.loading?<Busy/>:q.data&&<>{!work&&<div className="metrics"><Metric label="Beneficiaries" value={total('beneficiaries')}/><Metric label="Earners" value={total('earners')}/><Metric label="Recorded earnings" value={rows.some(r=>r.earnings!=null)?currency(total('earnings')):'—'}/><Metric label="Completed pieces" value={total('pieces')}/></div>}<section className="panel"><h2>{work?'Work order register':'Studio performance'}</h2><DataTable rows={rows} columns={columns}/></section></>}</>
+}
