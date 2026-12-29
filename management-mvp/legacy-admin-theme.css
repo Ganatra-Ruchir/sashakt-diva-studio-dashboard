@@ -1,0 +1,28 @@
+/* Compatibility screens: selectors are deliberately restricted to authenticated owner/admin.
+   No .manager-layout or beneficiary selectors are changed. */
+body:has(.owner-layout,.admin-layout){background:#f7f6f4;color:#191818;--diva-charcoal:#292523;--diva-gold:#941d32;--diva-silver:#dedbd7;--diva-gold-dark:#791629}
+body:has(.owner-layout,.admin-layout)>header{background:#fff!important;color:#211d1c!important;border-bottom:1px solid #dedbd7!important;box-shadow:none!important}
+body:has(.owner-layout,.admin-layout)>header strong{color:#941d32!important;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.4px}
+body:has(.owner-layout,.admin-layout)>header small{color:#666260!important}
+body:has(.owner-layout,.admin-layout)>header #logout{background:#fff!important;color:#393030!important;border:1px solid #ccc7c3!important;border-radius:7px!important}
+#root :is(.owner-layout,.admin-layout) .sidebar{background:#fff!important;border:1px solid #dedbd7!important;border-radius:10px!important;box-shadow:none!important;color:#282322!important}
+#root :is(.owner-layout,.admin-layout) .navlabel{color:#766e68!important;letter-spacing:.035em;font-size:11px!important}
+#root :is(.owner-layout,.admin-layout) .navgroup>button{background:#fff!important;color:#332e2a!important;border-radius:7px!important;border:0!important;box-shadow:none!important}
+#root :is(.owner-layout,.admin-layout) .navgroup>button .ui-icon{color:#635d58!important}
+#root :is(.owner-layout,.admin-layout) .navgroup>button.active,#root :is(.owner-layout,.admin-layout) .navgroup>button[aria-current]{background:#941d32!important;color:#fff!important;box-shadow:none!important}
+#root :is(.owner-layout,.admin-layout) .navgroup>button.active .ui-icon,#root :is(.owner-layout,.admin-layout) .navgroup>button[aria-current] .ui-icon{color:#fff!important}
+#root :is(.owner-layout,.admin-layout) .profile{border-color:#dedbd7!important;color:#68615b!important}
+#root :is(.owner-layout,.admin-layout) .profile strong{color:#211d1c!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(h1,h2){color:#211e1c;font-family:Georgia,"Times New Roman",serif;letter-spacing:-.45px}
+#root :is(.owner-layout,.admin-layout) .workspace h1{font-size:clamp(25px,2.3vw,34px)}
+#root :is(.owner-layout,.admin-layout) .workspace :is(.card,.panel,.order-card,.kpis>.card){background:#fff!important;border:1px solid #dedbd7!important;border-radius:10px!important;box-shadow:0 2px 3px #251a1205!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=hidden]){border-color:#ccc7c3!important;border-radius:7px!important;background:#fff!important;color:#292523!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(button[type=submit],button.primary,.primary){background:#941d32!important;border-color:#941d32!important;color:#fff!important;border-radius:7px!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(button[type=submit],button.primary,.primary):hover{background:#751327!important}
+#root :is(.owner-layout,.admin-layout) .workspace .owner-tabs{background:transparent!important;border-color:#dedbd7!important}
+#root :is(.owner-layout,.admin-layout) .workspace .owner-tabs button.active{background:#f8ebee!important;color:#941d32!important;border-color:#941d32!important}
+#root :is(.owner-layout,.admin-layout) .workspace table th{background:#f2f0ee!important;color:#554e49!important;font-weight:650!important;text-transform:none!important}
+#root :is(.owner-layout,.admin-layout) .workspace table :is(th,td){border-color:#e9e5e2!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(.chartfill,.barfill){background:#941d32!important}
+#root :is(.owner-layout,.admin-layout) .workspace :is(a,button,input,select,textarea):focus-visible{outline:2px solid #ac4559;outline-offset:2px}
+@media(max-width:760px){#root :is(.owner-layout,.admin-layout) .sidebar{border-radius:8px!important}#root :is(.owner-layout,.admin-layout) .workspace :is(h1,h2){letter-spacing:-.3px}}

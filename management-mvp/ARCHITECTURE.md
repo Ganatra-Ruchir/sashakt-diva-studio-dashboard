@@ -80,3 +80,18 @@ login and secure cookies. Never copy production personal data to a demo fixture.
   missing manager/self-income submissions, reconcile candidate archive rows
   against source sheets, and validate attendance and payments history before
   migrating them to immutable batch identifiers.
+
+## Admin design system (2026-12-29)
+- Native owner/admin pages use a unified white and burgundy visual system,
+  accessible icons, a responsive navigation shell, consistent filters, cards,
+  numeric columns and paged tables. The scope is Studio Monitor, Studios, Batches,
+  Attendance, Work & Vendors, Reports and Data Integrity. Shared sign-in is also
+  redesigned; authentication and access rules do not change.
+- The legacy full-operations screens keep their existing functionality and receive
+  an owner/admin-only compatibility stylesheet. The manager and beneficiary
+  workspaces retain their existing layout and operations.
+- The monitor displays the actual API `received` quantity rather than the
+  previously mismatched `pieces_received` property.
+- Browser checks use synthetic records, including mobile width 390px and desktop
+  width 1440px, navigation, filters, pagination and both non-admin role workspaces.
+  These are not authenticated production-database integration tests.
