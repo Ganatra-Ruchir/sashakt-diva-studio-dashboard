@@ -6,6 +6,7 @@ function classify(e){
  if(e&&e.status)return {status:e.status,message:e.message,retry:e.retryAfter};
  const code=e&&e.code,msg=String(e&&e.message||'');
  if(code==='23505')return {status:409,message:'Record already exists'};
+ if(code==='23503')return {status:409,message:'Record links to an invalid or unavailable related record. Refresh and retry.'};
  if(code==='23514')return {status:409,message:'Invalid record'};
  if(BUSY.has(code)||/timeout exceeded when trying to connect|Connection terminated|ECONNRESET|ETIMEDOUT/i.test(msg))
   return {status:503,message:'The system is busy. Wait a few seconds and try again.',retry:5};

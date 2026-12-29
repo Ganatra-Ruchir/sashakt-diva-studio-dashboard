@@ -8,7 +8,7 @@ try {
  let ready=false;
  for(let tries=0;tries<25&&!ready;tries++){try{ready=(await fetch(origin+'/',{signal:AbortSignal.timeout(1000)})).ok}catch{}if(!ready)await pause(1000)}
  assert.ok(ready,'Production server did not respond');
- for(const route of ['/','/studios','/batches','/attendance','/work','/reports','/legacy/index.html','/erp-core.js']){
+ for(const route of ['/','/studios','/batches','/attendance','/work','/reports','/integrity','/legacy/index.html','/erp-core.js']){
   const r=await fetch(origin+route);assert.equal(r.status,200,route);assert.ok(r.headers.get('content-security-policy'),route+' CSP missing');console.log('Route OK',route);
  }
  const health=await fetch(origin+'/api?health=1');assert.equal(health.status,503);assert.equal((await health.json()).database,'not_configured');

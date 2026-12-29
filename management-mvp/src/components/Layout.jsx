@@ -6,7 +6,7 @@ import Login from '../features/auth/Login';
 import ChangePassword from '../features/auth/ChangePassword';
 import RoleWorkspace from '../features/operations/RoleWorkspace';
 import {Busy,ErrorMessage} from './ui';
-const nav=[['/','Studio monitor','◉'],['/studios','Studios','▦'],['/batches','Batches','▤'],['/attendance','Attendance','✓'],['/work','Work & vendors','▧'],['/reports','Reports','▥']];
+const nav=[['/','Studio monitor','◉'],['/studios','Studios','▦'],['/batches','Batches','▤'],['/attendance','Attendance','✓'],['/work','Work & vendors','▧'],['/reports','Reports','▥'],['/integrity','Data integrity','◎']];
 export default function Layout({children,adminOnly=true}){
  const session=useSession(), router=useRouter(), [error,setError]=useState(''),[busy,setBusy]=useState(false);
  if(session.status==='loading')return <main className="login-wrap"><Busy/></main>;

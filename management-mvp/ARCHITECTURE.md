@@ -56,3 +56,27 @@ login and secure cookies. Never copy production personal data to a demo fixture.
 5. Finish React parity for all compatibility workflows and verify mobile/PWA behavior.
 6. Review with the owner; only after approval promote the validated preview.
    The prior production deployment and database remain rollback options.
+
+## Data integrity hardening (2026-12-29)
+- Centre master ID and beneficiary ID are the canonical keys. Database migration
+  `../migrations/20261229_01_integrity_guardrails.sql` adds case/trim unique keys,
+  a unique storage idempotency receipt, three studio-aware foreign keys, and
+  a progress validation trigger. Apply the migration in one transaction only
+  after a branch test and a preflight check; never deduplicate by name alone.
+- Batch filters on completed production use `batch_at_work`; backlog uses
+  `batch_at_assignment`. Current headcount uses the current roster. Old batch
+  attendance, verification and payments without historical snapshots still
+  use current membership; those records must not be presented as a verified
+  historical batch attribution.
+- `lib/reporting-scope.js` centralizes Unicode-safe batch matching using the
+  same normalization as batch master keys. `lib/data-integrity.js` powers
+  the admin-only `/integrity` page, a one-statement consistent snapshot of
+  exact errors, review candidates and centre coverage. A review candidate is
+  not an instruction to merge or delete.
+- Work order, allocation, progress, production, income and audit writes retain
+  existing transaction locks and request-key replay. No asynchronous duplicate
+  database is required. Historical source records stay separate from live work.
+- This release adds no automatic historical imports or repair jobs. Investigate
+  missing manager/self-income submissions, reconcile candidate archive rows
+  against source sheets, and validate attendance and payments history before
+  migrating them to immutable batch identifiers.
