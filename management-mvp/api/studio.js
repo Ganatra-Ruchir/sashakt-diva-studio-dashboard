@@ -18,7 +18,7 @@ module.exports=async(req,res)=>{
  let c;
  try{
   const b=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
-  if(!['studio_people','studio_create_with_manager'].includes(b.action))fail(400,'Invalid action');
+  if(!['studio_people','studio_create_with_manager','studio_activate'].includes(b.action))fail(400,'Invalid action');
   if(req.headers.origin){let origin;try{origin=new URL(req.headers.origin)}catch{fail(403,'Invalid origin')};if(origin.host!==req.headers.host||origin.protocol!=='https:')fail(403,'Invalid origin')}
   const u=await authenticate(req);
   c=await db().connect();
@@ -32,6 +32,15 @@ module.exports=async(req,res)=>{
    const beneficiaries=(await c.query("SELECT id,code,name,batch,partner,category,active FROM beneficiaries WHERE studio_id=$1 AND code NOT LIKE 'DEMO-%' ORDER BY active DESC,name,id",[b.studio_id])).rows;
    const managers=(await c.query("SELECT id,username,display_name,active FROM app_users WHERE studio_id=$1 AND role='manager' ORDER BY active DESC,display_name,username",[b.studio_id])).rows;
    await c.query('COMMIT');return res.status(200).json({studio,beneficiaries,managers});
+  }
+  if(b.action==='studio_activate'){
+   if(!/^[1-9]\d{0,14}$/.test(String(b.studio_id)))fail(400,'Invalid studio');
+   const before=(await c.query('SELECT id,name,active FROM studios WHERE id=$1 FOR UPDATE',[b.studio_id])).rows[0];
+   if(!before)fail(404,'Studio not found');
+   if(before.active){await c.query('COMMIT');return res.status(200).json({studio:before,unchanged:true})}
+   const studio=(await c.query('UPDATE studios SET active=true WHERE id=$1 RETURNING id,name,active',[b.studio_id])).rows[0];
+   await c.query("INSERT INTO audit_log(actor_id,action,entity,entity_id,old_value,new_value) VALUES($1,'studio_activate','studio',$2,$3::jsonb,$4::jsonb)",[u.id,String(studio.id),JSON.stringify(before),JSON.stringify(studio)]);
+   await c.query('COMMIT');return res.status(200).json({studio});
   }
   const name=field(b.name,150,'studio name'),display=field(b.display_name,100,'manager name'),username=field(b.username,100,'login ID');
   const generated=!b.password&&!b.confirm_password,password=generated?'Dv!'+crypto.randomBytes(18).toString('hex'):b.password;
